@@ -24,6 +24,22 @@ void DebugScene::update(Game* game) {
 		game->scenes.queue_pop_scene();
 	}
 
+	// TODO some kind of super simple event system?
+	//
+	// event = data structure describing something that happened
+	// emit event = put data structure into a ring buffer
+	// handle event = run code in response to the presence of an event in the ring buffer
+	//
+	// ring buffer allows first-in-first-out storage of events
+	// events handled in same order as they are emitted
+	//
+	// RingBuffer<EventType> event_queue;
+	//
+	// for (event : event_queue) {
+	// 		// handle event
+	// }
+	// event_queue.clear();
+
 	/* Rectangle interactivity */
 	const std::optional<size_t> selected_rectangle_index = m_selected_rectangle_index; // GROSS HACK YUCK
 	bool some_rectangle_is_active = false;
