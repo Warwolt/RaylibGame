@@ -96,6 +96,7 @@ add_executable(UnitTests
     $<TARGET_OBJECTS:Source>
     test/unit_test_main.cpp
     test/unit_tests/nlohmann_json_tests.cpp
+    test/unit_tests/ring_buffer_tests.cpp
     test/unit_tests/ui_element_tests.cpp
     test/unit_tests/ui_style_tests.cpp
     test/unit_tests/ui_tree_tests.cpp
