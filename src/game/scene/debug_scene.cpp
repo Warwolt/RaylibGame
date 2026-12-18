@@ -9,6 +9,15 @@
 
 #include <algorithm>
 
+namespace util {
+
+	template <typename Container, typename Function>
+	bool any_of(Container container, Function fn) {
+		return std::any_of(container.begin(), container.end(), fn);
+	}
+
+} // namespace util
+
 template <typename T>
 T* try_get_component_ptr(EntityComponentMap<T>* components, EntityID id) {
 	if (auto it = components->find(id); it != components->end()) {
@@ -36,23 +45,21 @@ std::vector<EntityID> get_entity_intersection(const EntityComponentMap<T>& lhs, 
 	return intersection;
 }
 
-namespace util {
-
-	template <typename Container, typename Function>
-	bool any_of(Container container, Function fn) {
-		return std::any_of(container.begin(), container.end(), fn);
-	}
-
-} // namespace util
+constexpr EntityID rectangle_1 = EntityID(1);
+constexpr EntityID rectangle_2 = EntityID(2);
 
 void DebugScene::initialize(Game* /*game*/) {
 	m_rectangles = {
-		{ EntityID { 1 }, Rectangle { 100, 100, 50, 50 } },
-		{ EntityID { 2 }, Rectangle { 200, 50, 50, 50 } },
+		{ rectangle_1, Rectangle { 100, 100, 50, 50 } },
+		{ rectangle_2, Rectangle { 200, 50, 50, 50 } },
 	};
 	m_interactions = {
-		{ EntityID { 1 }, InteractionState {} },
-		{ EntityID { 2 }, InteractionState {} },
+		{ rectangle_1, InteractionState {} },
+		{ rectangle_2, InteractionState {} },
+	};
+	m_debug_names = {
+		{ rectangle_1, "Rectangle 1" },
+		{ rectangle_2, "Rectangle 2" },
 	};
 }
 
@@ -65,11 +72,16 @@ void DebugScene::update(Game* game) {
 		game->scenes.queue_pop_scene();
 	}
 
-	/* Rectangle interaction */
+	/* Entity mouse interactions */
 	for (auto& [entity_id, rectangle] : m_rectangles) {
-		const bool is_hovered = Raylib_CheckCollisionPointRec(game->input.mouse_position, rectangle);
+		const bool entity_is_hovered = Raylib_CheckCollisionPointRec(game->input.mouse_position, rectangle);
 		if (InteractionState* interaction = try_get_component_ptr(&m_interactions, entity_id)) {
-			interaction->is_hovered = is_hovered;
+			interaction->is_hovered = entity_is_hovered;
+		}
+
+		if (entity_is_hovered && game->input.left_mouse_button_pressed()) {
+			std::string debug_name = try_get_component(m_debug_names, entity_id).value_or(std::format("{}", entity_id.value));
+			LOG_INFO("Clicked \"%s\"", debug_name.c_str());
 		}
 	}
 

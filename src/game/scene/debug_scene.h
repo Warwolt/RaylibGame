@@ -9,15 +9,13 @@ struct Game;
 #include <cstddef>
 #include <functional>
 #include <optional>
+#include <string>
 #include <unordered_map>
 #include <vector>
 
 struct EntityID {
 	size_t value;
-
-	bool operator==(const EntityID& other) const {
-		return value == other.value;
-	}
+	bool operator==(const EntityID& other) const = default;
 };
 
 template <>
@@ -45,4 +43,5 @@ public:
 private:
 	EntityComponentMap<Rectangle> m_rectangles;
 	EntityComponentMap<InteractionState> m_interactions;
+	EntityComponentMap<std::string> m_debug_names;
 };
