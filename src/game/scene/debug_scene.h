@@ -6,12 +6,25 @@ struct Game;
 
 #include <raylib.h>
 
+#include <cstddef>
+#include <functional>
 #include <optional>
 #include <unordered_map>
 #include <vector>
 
 struct EntityID {
 	size_t value;
+
+	bool operator==(const EntityID& other) const {
+		return value == other.value;
+	}
+};
+
+template <>
+struct std::hash<EntityID> {
+	size_t operator()(const EntityID& id) const noexcept {
+		return std::hash<size_t>()(id.value);
+	}
 };
 
 struct InteractionState {
@@ -19,7 +32,7 @@ struct InteractionState {
 };
 
 template <typename T>
-using EntityComponentMap = std::unordered_map<decltype(EntityID::value), T>;
+using EntityComponentMap = std::unordered_map<EntityID, T>;
 
 class DebugScene {
 public:
@@ -31,5 +44,5 @@ public:
 
 private:
 	EntityComponentMap<Rectangle> m_rectangles;
-	EntityComponentMap<InteractionState> m_interaction;
+	EntityComponentMap<InteractionState> m_interactions;
 };
