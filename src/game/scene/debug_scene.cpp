@@ -23,6 +23,17 @@ std::optional<T> try_get_component(const EntityComponentMap<T>& components, Enti
 	return std::nullopt;
 }
 
+template <typename T, typename U>
+std::vector<EntityID> get_entity_intersection(const EntityComponentMap<T>& lhs, const EntityComponentMap<U>& rhs) {
+	std::vector<EntityID> intersection;
+	for (auto& [entity_id, component] : lhs) {
+		if (rhs.find(entity_id) != rhs.end()) {
+			intersection.push_back(entity_id);
+		}
+	}
+	return intersection;
+}
+
 void DebugScene::initialize(Game* /*game*/) {
 	m_rectangles = {
 		{ EntityID { 1 }, Rectangle { 100, 100, 50, 50 } },
@@ -46,16 +57,31 @@ void DebugScene::update(Game* game) {
 	/* Rectangle interaction */
 	for (auto& [entity_id, rectangle] : m_rectangles) {
 		const bool is_hovered = Raylib_CheckCollisionPointRec(game->input.mouse_position, rectangle);
-		if (InteractionState* state = try_get_component_ptr(&m_interactions, entity_id)) {
-			state->is_hovered = is_hovered;
+		if (InteractionState* interaction = try_get_component_ptr(&m_interactions, entity_id)) {
+			interaction->is_hovered = is_hovered;
 		}
+	}
+
+	/* Update mouse cursor */
+	bool any_rectangle_hovered = false;
+	for (EntityID entity_id : get_entity_intersection(m_rectangles, m_interactions)) {
+		const InteractionState interaction = try_get_component(m_interactions, entity_id).value();
+		if (interaction.is_hovered) {
+			any_rectangle_hovered = true;
+			break;
+		}
+	}
+	if (any_rectangle_hovered) {
+		Raylib_SetMouseCursor(MOUSE_CURSOR_POINTING_HAND);
+	} else {
+		Raylib_SetMouseCursor(MOUSE_CURSOR_DEFAULT);
 	}
 }
 
 void DebugScene::render(const Game& game) const {
 	for (const auto& [entity_id, rectangle] : m_rectangles) {
-		const bool is_hovered = try_get_component(m_interactions, entity_id).value_or(InteractionState()).is_hovered;
-		const Color color = is_hovered ? YELLOW : GREEN;
+		const InteractionState interaction = try_get_component(m_interactions, entity_id).value_or(InteractionState());
+		const Color color = interaction.is_hovered ? YELLOW : GREEN;
 		Raylib_DrawRectangleLinesEx(rectangle, 1.0f, color);
 	}
 }
