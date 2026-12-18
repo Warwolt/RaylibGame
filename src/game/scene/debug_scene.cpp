@@ -7,6 +7,8 @@
 #include "core/debug/assert.h"
 #include "core/debug/logging.h"
 
+#include <algorithm>
+
 template <typename T>
 T* try_get_component_ptr(EntityComponentMap<T>* components, EntityID id) {
 	if (auto it = components->find(id); it != components->end()) {
@@ -33,6 +35,15 @@ std::vector<EntityID> get_entity_intersection(const EntityComponentMap<T>& lhs, 
 	}
 	return intersection;
 }
+
+namespace util {
+
+	template <typename Container, typename Function>
+	bool any_of(Container container, Function fn) {
+		return std::any_of(container.begin(), container.end(), fn);
+	}
+
+} // namespace util
 
 void DebugScene::initialize(Game* /*game*/) {
 	m_rectangles = {
@@ -63,22 +74,15 @@ void DebugScene::update(Game* game) {
 	}
 
 	/* Update mouse cursor */
-	bool any_rectangle_hovered = false;
-	for (EntityID entity_id : get_entity_intersection(m_rectangles, m_interactions)) {
-		const InteractionState interaction = try_get_component(m_interactions, entity_id).value();
-		if (interaction.is_hovered) {
-			any_rectangle_hovered = true;
-			break;
-		}
-	}
-	if (any_rectangle_hovered) {
-		Raylib_SetMouseCursor(MOUSE_CURSOR_POINTING_HAND);
-	} else {
-		Raylib_SetMouseCursor(MOUSE_CURSOR_DEFAULT);
-	}
+	const std::vector<EntityID> interactive_rectangles = get_entity_intersection(m_interactions, m_rectangles);
+	const bool any_rectangle_hovered = util::any_of(interactive_rectangles, [&](EntityID entity_id) {
+		return try_get_component(m_interactions, entity_id)->is_hovered;
+	});
+	const MouseCursor cursor = any_rectangle_hovered ? MOUSE_CURSOR_POINTING_HAND : MOUSE_CURSOR_DEFAULT;
+	Raylib_SetMouseCursor(cursor);
 }
 
-void DebugScene::render(const Game& game) const {
+void DebugScene::render(const Game& /*game*/) const {
 	for (const auto& [entity_id, rectangle] : m_rectangles) {
 		const InteractionState interaction = try_get_component(m_interactions, entity_id).value_or(InteractionState());
 		const Color color = interaction.is_hovered ? YELLOW : GREEN;
