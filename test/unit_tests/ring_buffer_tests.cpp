@@ -90,3 +90,21 @@ TEST(RingBufferTests, Iterator_StartsFromLastPushedElement_EndsAtLastPushedEleme
 	EXPECT_EQ(values[3], 55);
 	EXPECT_EQ(values[4], 66);
 }
+
+TEST(RingBufferTests, Clear_RemovesElements_ResetsSize) {
+	RingBuffer<int> buffer = RingBuffer<int>(5);
+
+	buffer.push_back(11);
+	buffer.push_back(22);
+	buffer.push_back(33);
+	buffer.clear();
+
+	std::vector<int> values;
+	for (int value : buffer) {
+		values.push_back(value);
+	}
+
+	EXPECT_TRUE(values.empty());
+	EXPECT_TRUE(buffer.empty());
+	EXPECT_EQ(buffer.size(), 0);
+}
