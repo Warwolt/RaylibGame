@@ -91,6 +91,17 @@ public:
 		return m_size == 0;
 	}
 
+	void clear() {
+		if (m_elements) {
+			for (size_t i = 0; i < m_capacity; i++) {
+				m_elements[i] = T {};
+			}
+		}
+		m_size = 0;
+		m_read_index = 0;
+		m_write_index = 0;
+	}
+
 	void push_back(T value) {
 		if (m_capacity == 0 || !m_elements) {
 			throw std::runtime_error("Pushing to zero capacity RingBuffer");

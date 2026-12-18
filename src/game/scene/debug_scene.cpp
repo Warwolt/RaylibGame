@@ -80,10 +80,16 @@ void DebugScene::update(Game* game) {
 		}
 
 		if (entity_is_hovered && game->input.left_mouse_button_pressed()) {
-			std::string debug_name = try_get_component(m_debug_names, entity_id).value_or(std::format("{}", entity_id.value));
-			LOG_INFO("Clicked \"%s\"", debug_name.c_str());
+			m_click_events.push_back(EntityClickedEvent { .entity_id = entity_id });
 		}
 	}
+
+	for (EntityClickedEvent click_event : m_click_events) {
+		const EntityID entity_id = click_event.entity_id;
+		const std::string debug_name = try_get_component(m_debug_names, entity_id).value_or(std::format("{}", entity_id.value));
+		LOG_INFO("Clicked \"%s\"", debug_name.c_str());
+	}
+	m_click_events.clear();
 
 	/* Update mouse cursor */
 	const std::vector<EntityID> interactive_rectangles = get_entity_intersection(m_interactions, m_rectangles);

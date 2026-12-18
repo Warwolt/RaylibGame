@@ -2,6 +2,7 @@
 
 struct Game;
 
+#include "core/container/ring_buffer.h"
 #include "game/physics.h"
 
 #include <raylib.h>
@@ -32,6 +33,10 @@ struct InteractionState {
 template <typename T>
 using EntityComponentMap = std::unordered_map<EntityID, T>;
 
+struct EntityClickedEvent {
+	EntityID entity_id;
+};
+
 class DebugScene {
 public:
 	void initialize(Game* game);
@@ -44,4 +49,6 @@ private:
 	EntityComponentMap<Rectangle> m_rectangles;
 	EntityComponentMap<InteractionState> m_interactions;
 	EntityComponentMap<std::string> m_debug_names;
+
+	RingBuffer<EntityClickedEvent> m_click_events = { 10 };
 };
