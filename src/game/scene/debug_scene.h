@@ -1,3 +1,5 @@
+#pragma once
+
 struct Game;
 
 #include "game/physics.h"
@@ -5,12 +7,19 @@ struct Game;
 #include <raylib.h>
 
 #include <optional>
+#include <unordered_map>
 #include <vector>
 
-struct InteractionState {
-	bool is_hovered;
-	bool is_active;
+struct EntityID {
+	size_t value;
 };
+
+struct InteractionState {
+	bool is_hovered = false;
+};
+
+template <typename T>
+using EntityComponentMap = std::unordered_map<decltype(EntityID::value), T>;
 
 class DebugScene {
 public:
@@ -21,8 +30,6 @@ public:
 	void render(const Game& game) const;
 
 private:
-	std::vector<Rectangle> m_rectangles;
-	std::vector<InteractionState> m_rectangle_states;
-	std::optional<Vector2> m_delta_start;
-	std::optional<size_t> m_selected_rectangle_index;
+	EntityComponentMap<Rectangle> m_rectangles;
+	EntityComponentMap<InteractionState> m_interaction;
 };
