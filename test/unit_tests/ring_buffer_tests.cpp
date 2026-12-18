@@ -3,21 +3,14 @@
 #include "core/container/ring_buffer.h"
 
 TEST(RingBufferTests, InitiallyEmpty) {
-	RingBuffer<int> buffer;
+	RingBuffer<int, 3> buffer;
 
 	EXPECT_TRUE(buffer.empty());
-	EXPECT_EQ(buffer.capacity(), 0);
 	EXPECT_EQ(buffer.size(), 0);
 }
 
-TEST(RingBufferTests, PushElement_WithZeroCapacity_ThrowsException) {
-	RingBuffer<int> buffer;
-
-	EXPECT_THROW(buffer.push_back(123), std::runtime_error);
-}
-
 TEST(RingBufferTests, PushElement_IncreasesSize) {
-	RingBuffer<int> buffer = RingBuffer<int>(5);
+	RingBuffer<int, 3> buffer;
 
 	buffer.push_back(123);
 
@@ -26,7 +19,7 @@ TEST(RingBufferTests, PushElement_IncreasesSize) {
 }
 
 TEST(RingBufferTests, PushElement_SizeEqualsCapacity_NothingPushed) {
-	RingBuffer<int> buffer = RingBuffer<int>(2);
+	RingBuffer<int, 2> buffer;
 
 	buffer.push_back(11);
 	buffer.push_back(22);
@@ -36,7 +29,7 @@ TEST(RingBufferTests, PushElement_SizeEqualsCapacity_NothingPushed) {
 }
 
 TEST(RingBufferTests, PopElement_DecreasesSize) {
-	RingBuffer<int> buffer = RingBuffer<int>(5);
+	RingBuffer<int, 3> buffer;
 
 	buffer.push_back(123);
 	buffer.pop_front();
@@ -46,7 +39,7 @@ TEST(RingBufferTests, PopElement_DecreasesSize) {
 }
 
 TEST(RingBufferTests, PopElement_EmptyBuffer_NothingPopped) {
-	RingBuffer<int> buffer = RingBuffer<int>(5);
+	RingBuffer<int, 3> buffer;
 
 	std::optional<int> value = buffer.pop_front();
 
@@ -55,7 +48,7 @@ TEST(RingBufferTests, PopElement_EmptyBuffer_NothingPopped) {
 }
 
 TEST(RingBufferTests, PopElement_AfterPushing_GetsValuesInOrder) {
-	RingBuffer<int> buffer = RingBuffer<int>(5);
+	RingBuffer<int, 3> buffer;
 
 	buffer.push_back(11);
 	buffer.push_back(22);
@@ -67,7 +60,7 @@ TEST(RingBufferTests, PopElement_AfterPushing_GetsValuesInOrder) {
 }
 
 TEST(RingBufferTests, Iterator_StartsFromLastPushedElement_EndsAtLastPushedElement) {
-	RingBuffer<int> buffer = RingBuffer<int>(5);
+	RingBuffer<int, 5> buffer;
 
 	buffer.push_back(11);
 	buffer.push_back(22);
@@ -92,7 +85,7 @@ TEST(RingBufferTests, Iterator_StartsFromLastPushedElement_EndsAtLastPushedEleme
 }
 
 TEST(RingBufferTests, Clear_RemovesElements_ResetsSize) {
-	RingBuffer<int> buffer = RingBuffer<int>(5);
+	RingBuffer<int, 3> buffer;
 
 	buffer.push_back(11);
 	buffer.push_back(22);
