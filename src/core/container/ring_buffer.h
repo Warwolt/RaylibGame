@@ -4,10 +4,9 @@
 #include <memory>
 #include <optional>
 #include <stddef.h>
-#include <stdexcept>
 #include <type_traits>
 
-template <typename T>
+template <typename T, size_t Capacity>
 class RingBuffer {
 private:
 	template <bool IsConst>
@@ -34,7 +33,7 @@ private:
 		}
 
 		reference operator*() const {
-			return m_buffer->m_elements[(m_buffer->m_read_index + m_offset) % m_buffer->m_capacity];
+			return m_buffer->m_elements[(m_buffer->m_read_index + m_offset) % Capacity];
 		}
 
 		pointer operator->() const {
@@ -72,15 +71,8 @@ public:
 	using iterator = Iterator<false>;
 	using const_iterator = Iterator<true>;
 
-	RingBuffer() = default;
-
-	RingBuffer(size_t capacity)
-		: m_elements(std::make_unique<T[]>(capacity))
-		, m_capacity(capacity) {
-	}
-
-	size_t capacity() const {
-		return m_capacity;
+	RingBuffer()
+		: m_elements(std::make_unique<T[]>(Capacity)) {
 	}
 
 	size_t size() const {
@@ -91,14 +83,22 @@ public:
 		return m_size == 0;
 	}
 
-	void push_back(T value) {
-		if (m_capacity == 0 || !m_elements) {
-			throw std::runtime_error("Pushing to zero capacity RingBuffer");
+	void clear() {
+		if (m_elements) {
+			for (size_t i = 0; i < Capacity; i++) {
+				m_elements[i] = T {};
+			}
 		}
-		if (m_size < m_capacity) {
+		m_size = 0;
+		m_read_index = 0;
+		m_write_index = 0;
+	}
+
+	void push_back(T value) {
+		if (m_size < Capacity) {
 			m_elements[m_write_index] = std::move(value);
 			m_size += 1;
-			m_write_index = (m_write_index + 1) % m_capacity;
+			m_write_index = (m_write_index + 1) % Capacity;
 		}
 	}
 
@@ -109,7 +109,7 @@ public:
 
 		T value = std::move(m_elements[m_read_index]);
 		m_size -= 1;
-		m_read_index = (m_read_index + 1) % m_capacity;
+		m_read_index = (m_read_index + 1) % Capacity;
 		return value;
 	}
 
@@ -139,7 +139,6 @@ public:
 
 private:
 	std::unique_ptr<T[]> m_elements;
-	size_t m_capacity = 0;
 	size_t m_size = 0;
 	size_t m_write_index = 0;
 	size_t m_read_index = 0;
