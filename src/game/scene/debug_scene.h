@@ -36,6 +36,7 @@ using EntityComponentMap = std::unordered_map<EntityID, T>;
 
 struct MouseClickEvent {
 	std::optional<EntityID> target;
+	Vector2 position;
 };
 
 struct Event {
@@ -44,6 +45,11 @@ struct Event {
 	inline MouseClickEvent* mouse_click_event() {
 		return std::get_if<MouseClickEvent>(&this->value);
 	}
+};
+
+struct MouseGrabState {
+	EntityID entity_id;
+	Vector2 grab_position; // relative to entity top left corner
 };
 
 class DebugScene {
@@ -60,5 +66,5 @@ private:
 	RingBuffer<Event, 10> m_events;
 
 	// cursor
-	std::optional<EntityID> m_grabbed_entity;
+	std::optional<MouseGrabState> m_mouse_grab;
 };
