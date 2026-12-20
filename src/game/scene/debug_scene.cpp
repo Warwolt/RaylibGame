@@ -86,17 +86,17 @@ void DebugScene::update(Game* game) {
 		}
 		m_events.push_back(
 			Event {
-				.value =
-					MouseClickEvent {
-						.target = target,
-						.position = game->input.mouse_position,
-					},
+				MouseClickEvent {
+					.target = target,
+					.position = game->input.mouse_position,
+				},
 			}
 		);
 	}
 
 	/* Handle entity events */
 	for (Event event : m_events) {
+		/* Handle mouse click */
 		if (MouseClickEvent* click_event = event.mouse_click_event()) {
 			if (m_mouse_grab.has_value()) {
 				m_mouse_grab = {};
