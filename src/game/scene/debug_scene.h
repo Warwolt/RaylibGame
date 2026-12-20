@@ -34,15 +34,15 @@ struct InteractionState {
 template <typename T>
 using EntityComponentMap = std::unordered_map<EntityID, T>;
 
-struct EntityClickedEvent {
-	EntityID clicked_entity;
+struct MouseClickEvent {
+	std::optional<EntityID> target;
 };
 
-struct EntityEvent {
-	std::variant<EntityClickedEvent> value;
+struct Event {
+	std::variant<MouseClickEvent> value;
 
-	inline EntityClickedEvent* clicked_event() {
-		return std::get_if<EntityClickedEvent>(&this->value);
+	inline MouseClickEvent* mouse_click_event() {
+		return std::get_if<MouseClickEvent>(&this->value);
 	}
 };
 
@@ -56,8 +56,8 @@ public:
 
 private:
 	EntityComponentMap<Rectangle> m_rectangles;
-	EntityComponentMap<InteractionState> m_interactions;
-	RingBuffer<EntityEvent, 10> m_entity_events;
+	EntityComponentMap<InteractionState> m_interaction_states;
+	RingBuffer<Event, 10> m_events;
 
 	// cursor
 	std::optional<EntityID> m_grabbed_entity;

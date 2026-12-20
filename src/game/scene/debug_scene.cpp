@@ -53,7 +53,7 @@ void DebugScene::initialize(Game* /*game*/) {
 		{ rectangle_1, Rectangle { 100, 100, 50, 50 } },
 		{ rectangle_2, Rectangle { 200, 50, 50, 50 } },
 	};
-	m_interactions = {
+	m_interaction_states = {
 		{ rectangle_1, InteractionState {} },
 		{ rectangle_2, InteractionState {} },
 	};
@@ -68,48 +68,46 @@ void DebugScene::update(Game* game) {
 		game->scenes.queue_pop_scene();
 	}
 
-	/* Mouse interactions */
+	/* Rectangle hover */
 	for (auto& [entity_id, rectangle] : m_rectangles) {
-		const bool entity_is_hovered = Raylib_CheckCollisionPointRec(game->input.mouse_position, rectangle);
-		if (InteractionState* interaction = try_get_component_ptr(&m_interactions, entity_id)) {
-			interaction->is_hovered = entity_is_hovered;
-		}
-
-		if (entity_is_hovered && game->input.left_mouse_button_pressed()) {
-			m_entity_events.push_back(EntityEvent { EntityClickedEvent { .clicked_entity = entity_id } });
+		if (InteractionState* state = try_get_component_ptr(&m_interaction_states, entity_id)) {
+			state->is_hovered = Raylib_CheckCollisionPointRec(game->input.mouse_position, rectangle);
 		}
 	}
 
+	/* Emit mouse click event */
+	if (game->input.left_mouse_button_pressed()) {
+		std::optional<EntityID> target;
+		for (auto& [entity_id, state] : m_interaction_states) {
+			if (state.is_hovered) {
+				target = entity_id;
+				break;
+			}
+		}
+		m_events.push_back(Event { MouseClickEvent { .target = target } });
+	}
+
 	/* Update mouse cursor */
-	const std::vector<EntityID> interactive_rectangles = get_entity_intersection(m_interactions, m_rectangles);
+	const std::vector<EntityID> interactive_rectangles = get_entity_intersection(m_interaction_states, m_rectangles);
 	const bool any_rectangle_hovered = util::any_of(interactive_rectangles, [&](EntityID entity_id) {
-		return try_get_component(m_interactions, entity_id)->is_hovered;
+		return try_get_component(m_interaction_states, entity_id)->is_hovered;
 	});
 	const MouseCursor cursor = any_rectangle_hovered ? MOUSE_CURSOR_POINTING_HAND : MOUSE_CURSOR_DEFAULT;
 	Raylib_SetMouseCursor(cursor);
 
 	/* Handle entity events */
-	bool click_already_handled = false; // HACK
-	for (EntityEvent event : m_entity_events) {
-		if (EntityClickedEvent* click_event = event.clicked_event()) {
-			// if nothing in cursor, grab entity
-			if (!m_grabbed_entity.has_value()) {
-				click_already_handled = true;
-				m_grabbed_entity = click_event->clicked_entity;
-				LOG_INFO("Grabbed entity %s", std::to_string(click_event->clicked_entity.value).c_str());
+	for (Event event : m_events) {
+		if (MouseClickEvent* click_event = event.mouse_click_event()) {
+			if (m_grabbed_entity.has_value()) {
+				m_grabbed_entity = {};
+			} else {
+				m_grabbed_entity = click_event->target;
 			}
 		}
 	}
-	m_entity_events.clear();
+	m_events.clear();
 
 	/* Update entities */
-	// if holding entity, release it
-	if (game->input.left_mouse_button_pressed() && !click_already_handled) {
-		if (m_grabbed_entity.has_value()) {
-			m_grabbed_entity = {};
-		}
-	}
-
 	// grabbed entity follows mouse
 	if (m_grabbed_entity.has_value()) {
 		if (Rectangle* rectangle = try_get_component_ptr(&m_rectangles, m_grabbed_entity.value())) {
@@ -124,7 +122,7 @@ void DebugScene::update(Game* game) {
 
 void DebugScene::render(const Game& /*game*/) const {
 	for (const auto& [entity_id, rectangle] : m_rectangles) {
-		const InteractionState interaction = try_get_component(m_interactions, entity_id).value_or(InteractionState());
+		const InteractionState interaction = try_get_component(m_interaction_states, entity_id).value_or(InteractionState());
 		const Color color = interaction.is_hovered ? YELLOW : GREEN;
 		Raylib_DrawRectangleLinesEx(rectangle, 1.0f, color);
 	}
