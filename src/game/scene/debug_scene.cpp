@@ -99,24 +99,25 @@ void DebugScene::update(Game* game) {
 		/* Handle mouse click */
 		if (MouseClickEvent* click_event = event.mouse_click_event()) {
 			if (m_mouse_grab.has_value()) {
+				/* Release grabbed entity */
 				m_mouse_grab = {};
-			} else if (click_event->target.has_value()) {
-				EntityID target = click_event->target.value();
-				Vector2 grab_position = { 0, 0 };
-				if (std::optional<PhysicsBody> body = try_get_component(m_bodies, target)) {
-					grab_position = click_event->position - body->position;
+			} else {
+				/* Grab clicked entity */
+				if (click_event->target.has_value()) {
+					const EntityID clicked_entity = click_event->target.value();
+					if (std::optional<PhysicsBody> body = try_get_component(m_bodies, clicked_entity)) {
+						m_mouse_grab = MouseGrabState {
+							.entity_id = clicked_entity,
+							.grab_position = click_event->position - body->position,
+						};
+					}
 				}
-				m_mouse_grab = MouseGrabState {
-					.entity_id = target,
-					.grab_position = grab_position,
-				};
 			}
 		}
 	}
 	m_events.clear();
 
 	/* Update entities */
-	// grabbed entity follows mouse
 	if (m_mouse_grab.has_value()) {
 		if (PhysicsBody* body = try_get_component_ptr(&m_bodies, m_mouse_grab->entity_id)) {
 			body->position = game->input.mouse_position - m_mouse_grab->grab_position;
