@@ -47,6 +47,11 @@ struct Event {
 	}
 };
 
+struct PhysicsBody {
+	Vector2 position;
+	Rectangle shape;
+};
+
 struct MouseGrabState {
 	EntityID entity_id;
 	Vector2 grab_position; // relative to entity top left corner
@@ -61,7 +66,7 @@ public:
 	void render(const Game& game) const;
 
 private:
-	EntityComponentMap<Rectangle> m_rectangles;
+	EntityComponentMap<PhysicsBody> m_bodies;
 	EntityComponentMap<InteractionState> m_interaction_states;
 	RingBuffer<Event, 10> m_events;
 

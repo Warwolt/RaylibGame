@@ -49,9 +49,9 @@ constexpr EntityID rectangle_1 = EntityID(1);
 constexpr EntityID rectangle_2 = EntityID(2);
 
 void DebugScene::initialize(Game* /*game*/) {
-	m_rectangles = {
-		{ rectangle_1, Rectangle { 100, 100, 50, 50 } },
-		{ rectangle_2, Rectangle { 200, 50, 50, 50 } },
+	m_bodies = {
+		{ rectangle_1, PhysicsBody { .position = Vector2 { 100, 100 }, .shape = Rectangle { 0, 0, 50, 50 } } },
+		{ rectangle_2, PhysicsBody { .position = Vector2 { 200, 50 }, .shape = Rectangle { 0, 0, 50, 50 } } },
 	};
 	m_interaction_states = {
 		{ rectangle_1, InteractionState {} },
@@ -69,9 +69,9 @@ void DebugScene::update(Game* game) {
 	}
 
 	/* Rectangle hover */
-	for (auto& [entity_id, rectangle] : m_rectangles) {
+	for (auto& [entity_id, body] : m_bodies) {
 		if (InteractionState* state = try_get_component_ptr(&m_interaction_states, entity_id)) {
-			state->is_hovered = Raylib_CheckCollisionPointRec(game->input.mouse_position, rectangle);
+			state->is_hovered = Raylib_CheckCollisionPointRec(game->input.mouse_position, body.shape + body.position);
 		}
 	}
 
@@ -103,8 +103,8 @@ void DebugScene::update(Game* game) {
 			} else if (click_event->target.has_value()) {
 				EntityID target = click_event->target.value();
 				Vector2 grab_position = { 0, 0 };
-				if (std::optional<Rectangle> rectangle = try_get_component(m_rectangles, target)) {
-					grab_position = click_event->position - Vector2 { rectangle->x, rectangle->y };
+				if (std::optional<PhysicsBody> body = try_get_component(m_bodies, target)) {
+					grab_position = click_event->position - body->position;
 				}
 				m_mouse_grab = MouseGrabState {
 					.entity_id = target,
@@ -118,15 +118,14 @@ void DebugScene::update(Game* game) {
 	/* Update entities */
 	// grabbed entity follows mouse
 	if (m_mouse_grab.has_value()) {
-		if (Rectangle* rectangle = try_get_component_ptr(&m_rectangles, m_mouse_grab->entity_id)) {
-			rectangle->x = game->input.mouse_position.x - m_mouse_grab->grab_position.x;
-			rectangle->y = game->input.mouse_position.y - m_mouse_grab->grab_position.y;
+		if (PhysicsBody* body = try_get_component_ptr(&m_bodies, m_mouse_grab->entity_id)) {
+			body->position = game->input.mouse_position - m_mouse_grab->grab_position;
 		}
 	}
 }
 
 void DebugScene::render(const Game& /*game*/) const {
-	for (const auto& [entity_id, rectangle] : m_rectangles) {
-		Raylib_DrawRectangleLinesEx(rectangle, 1.0f, GREEN);
+	for (const auto& [entity_id, body] : m_bodies) {
+		Raylib_DrawRectangleLinesEx(body.shape + body.position, 1.0f, GREEN);
 	}
 }
