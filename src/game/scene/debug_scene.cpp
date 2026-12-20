@@ -72,7 +72,7 @@ void DebugScene::update(Game* game) {
 		game->scenes.queue_pop_scene();
 	}
 
-	/* Entity mouse interactions */
+	/* Mouse interactions */
 	for (auto& [entity_id, rectangle] : m_rectangles) {
 		const bool entity_is_hovered = Raylib_CheckCollisionPointRec(game->input.mouse_position, rectangle);
 		if (InteractionState* interaction = try_get_component_ptr(&m_interactions, entity_id)) {
@@ -80,16 +80,9 @@ void DebugScene::update(Game* game) {
 		}
 
 		if (entity_is_hovered && game->input.left_mouse_button_pressed()) {
-			m_click_events.push_back(EntityClickedEvent { .entity_id = entity_id });
+			m_entity_events.push_back(EntityEvent { EntityClickedEvent { .entity_id = entity_id } });
 		}
 	}
-
-	for (EntityClickedEvent click_event : m_click_events) {
-		const EntityID entity_id = click_event.entity_id;
-		const std::string debug_name = try_get_component(m_debug_names, entity_id).value_or(std::format("{}", entity_id.value));
-		LOG_INFO("Clicked \"%s\"", debug_name.c_str());
-	}
-	m_click_events.clear();
 
 	/* Update mouse cursor */
 	const std::vector<EntityID> interactive_rectangles = get_entity_intersection(m_interactions, m_rectangles);
@@ -98,6 +91,16 @@ void DebugScene::update(Game* game) {
 	});
 	const MouseCursor cursor = any_rectangle_hovered ? MOUSE_CURSOR_POINTING_HAND : MOUSE_CURSOR_DEFAULT;
 	Raylib_SetMouseCursor(cursor);
+
+	/* Handle entity events */
+	for (EntityEvent event : m_entity_events) {
+		if (EntityClickedEvent* click_event = event.clicked_event()) {
+			const std::optional<std::string> maybe_name = try_get_component(m_debug_names, click_event->entity_id);
+			const std::string debug_name = maybe_name.value_or(std::to_string(click_event->entity_id.value));
+			LOG_INFO("Clicked \"%s\"", debug_name.c_str());
+		}
+	}
+	m_entity_events.clear();
 }
 
 void DebugScene::render(const Game& /*game*/) const {

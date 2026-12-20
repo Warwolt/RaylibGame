@@ -12,6 +12,7 @@ struct Game;
 #include <optional>
 #include <string>
 #include <unordered_map>
+#include <variant>
 #include <vector>
 
 struct EntityID {
@@ -37,6 +38,14 @@ struct EntityClickedEvent {
 	EntityID entity_id;
 };
 
+struct EntityEvent {
+	std::variant<EntityClickedEvent> value;
+
+	inline EntityClickedEvent* clicked_event() {
+		return std::get_if<EntityClickedEvent>(&this->value);
+	}
+};
+
 class DebugScene {
 public:
 	void initialize(Game* game);
@@ -50,5 +59,5 @@ private:
 	EntityComponentMap<InteractionState> m_interactions;
 	EntityComponentMap<std::string> m_debug_names;
 
-	RingBuffer<EntityClickedEvent, 10> m_click_events;
+	RingBuffer<EntityEvent, 10> m_entity_events;
 };
