@@ -96,14 +96,6 @@ void DebugScene::update(Game* game) {
 		);
 	}
 
-	/* Update mouse cursor */
-	const std::vector<EntityID> interactive_rectangles = get_entity_intersection(m_interaction_states, m_rectangles);
-	const bool any_rectangle_hovered = util::any_of(interactive_rectangles, [&](EntityID entity_id) {
-		return try_get_component(m_interaction_states, entity_id)->is_hovered;
-	});
-	const MouseCursor cursor = any_rectangle_hovered ? MOUSE_CURSOR_POINTING_HAND : MOUSE_CURSOR_DEFAULT;
-	Raylib_SetMouseCursor(cursor);
-
 	/* Handle entity events */
 	for (Event event : m_events) {
 		if (MouseClickEvent* click_event = event.mouse_click_event()) {
@@ -113,8 +105,7 @@ void DebugScene::update(Game* game) {
 				EntityID target = click_event->target.value();
 				Vector2 grab_position = { 0, 0 };
 				if (std::optional<Rectangle> rectangle = try_get_component(m_rectangles, target)) {
-					grab_position.x = click_event->position.x - rectangle->x;
-					grab_position.y = click_event->position.y - rectangle->y;
+					grab_position = click_event->position - Vector2 { rectangle->x, rectangle->y };
 				}
 				m_mouse_grab = MouseGrabState {
 					.entity_id = target,
@@ -137,8 +128,6 @@ void DebugScene::update(Game* game) {
 
 void DebugScene::render(const Game& /*game*/) const {
 	for (const auto& [entity_id, rectangle] : m_rectangles) {
-		const InteractionState interaction = try_get_component(m_interaction_states, entity_id).value_or(InteractionState());
-		const Color color = interaction.is_hovered ? YELLOW : GREEN;
-		Raylib_DrawRectangleLinesEx(rectangle, 1.0f, color);
+		Raylib_DrawRectangleLinesEx(rectangle, 1.0f, GREEN);
 	}
 }
