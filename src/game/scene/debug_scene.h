@@ -35,7 +35,7 @@ template <typename T>
 using EntityComponentMap = std::unordered_map<EntityID, T>;
 
 struct EntityClickedEvent {
-	EntityID entity_id;
+	EntityID clicked_entity;
 };
 
 struct EntityEvent {
@@ -57,7 +57,8 @@ public:
 private:
 	EntityComponentMap<Rectangle> m_rectangles;
 	EntityComponentMap<InteractionState> m_interactions;
-	EntityComponentMap<std::string> m_debug_names;
-
 	RingBuffer<EntityEvent, 10> m_entity_events;
+
+	// cursor
+	std::optional<EntityID> m_grabbed_entity;
 };

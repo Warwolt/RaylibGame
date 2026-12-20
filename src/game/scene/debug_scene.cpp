@@ -57,10 +57,6 @@ void DebugScene::initialize(Game* /*game*/) {
 		{ rectangle_1, InteractionState {} },
 		{ rectangle_2, InteractionState {} },
 	};
-	m_debug_names = {
-		{ rectangle_1, "Rectangle 1" },
-		{ rectangle_2, "Rectangle 2" },
-	};
 }
 
 void DebugScene::deinitialize(Game* /*game*/) {
@@ -80,7 +76,7 @@ void DebugScene::update(Game* game) {
 		}
 
 		if (entity_is_hovered && game->input.left_mouse_button_pressed()) {
-			m_entity_events.push_back(EntityEvent { EntityClickedEvent { .entity_id = entity_id } });
+			m_entity_events.push_back(EntityEvent { EntityClickedEvent { .clicked_entity = entity_id } });
 		}
 	}
 
@@ -93,14 +89,37 @@ void DebugScene::update(Game* game) {
 	Raylib_SetMouseCursor(cursor);
 
 	/* Handle entity events */
+	bool click_already_handled = false; // HACK
 	for (EntityEvent event : m_entity_events) {
 		if (EntityClickedEvent* click_event = event.clicked_event()) {
-			const std::optional<std::string> maybe_name = try_get_component(m_debug_names, click_event->entity_id);
-			const std::string debug_name = maybe_name.value_or(std::to_string(click_event->entity_id.value));
-			LOG_INFO("Clicked \"%s\"", debug_name.c_str());
+			// if nothing in cursor, grab entity
+			if (!m_grabbed_entity.has_value()) {
+				click_already_handled = true;
+				m_grabbed_entity = click_event->clicked_entity;
+				LOG_INFO("Grabbed entity %s", std::to_string(click_event->clicked_entity.value).c_str());
+			}
 		}
 	}
 	m_entity_events.clear();
+
+	/* Update entities */
+	// if holding entity, release it
+	if (game->input.left_mouse_button_pressed() && !click_already_handled) {
+		if (m_grabbed_entity.has_value()) {
+			m_grabbed_entity = {};
+		}
+	}
+
+	// grabbed entity follows mouse
+	if (m_grabbed_entity.has_value()) {
+		if (Rectangle* rectangle = try_get_component_ptr(&m_rectangles, m_grabbed_entity.value())) {
+			// TODO
+			// rectangle follows mouse relative position we grabbed it from
+			// e.g. if we grab corner, follows corner
+			rectangle->x = game->input.mouse_position.x - rectangle->width / 2;
+			rectangle->y = game->input.mouse_position.y - rectangle->height / 2;
+		}
+	}
 }
 
 void DebugScene::render(const Game& /*game*/) const {
