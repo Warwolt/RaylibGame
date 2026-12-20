@@ -39,8 +39,10 @@ set(SRC
     src/core/util/time.cpp
     src/game/debug_overlay.cpp
     src/game/game.cpp
+    src/game/physics.cpp
     src/game/resource/resource.cpp
     src/game/resource/sprite_sheet.cpp
+    src/game/scene/debug_scene.cpp
     src/game/scene/gameplay_scene.cpp
     src/game/scene/main_menu_scene.cpp
     src/game/scene/scene.cpp
@@ -107,6 +109,7 @@ set_property(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY VS_STARTUP_PROJECT U
 add_executable(SnapshotTests
     $<TARGET_OBJECTS:Source>
     test/snapshot_tests_main.cpp
+    test/snapshot_tests/physics_snapshot_tests.cpp
     test/snapshot_tests/ui_element_snapshot_tests.cpp
     test/snapshots.cpp
 )
