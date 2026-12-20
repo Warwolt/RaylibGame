@@ -50,5 +50,5 @@ private:
 	EntityComponentMap<InteractionState> m_interactions;
 	EntityComponentMap<std::string> m_debug_names;
 
-	RingBuffer<EntityClickedEvent> m_click_events = { 10 };
+	RingBuffer<EntityClickedEvent, 10> m_click_events;
 };
