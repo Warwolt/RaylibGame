@@ -77,7 +77,6 @@ void DebugScene::update(Game* game) {
 
 	/* Emit mouse click event */
 	if (game->input.left_mouse_button_pressed()) {
-		// FIXME: rewrite with a util::find (that returns an optional)
 		std::optional<EntityID> target;
 		for (auto& [entity_id, state] : m_interaction_states) {
 			if (state.is_hovered) {
