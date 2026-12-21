@@ -71,6 +71,6 @@ private:
 	EntityComponentMap<InteractionState> m_interaction_states;
 	RingBuffer<Event, 10> m_events;
 
-	// cursor
 	std::optional<MouseGrabState> m_mouse_grab;
+	std::vector<LineSegment> m_grab_deltas;
 };

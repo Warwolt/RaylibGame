@@ -115,11 +115,24 @@ void DebugScene::update(Game* game) {
 			}
 		}
 
-		/* Move grabbed entity */
+		/* Update mouse grab */
 		if (m_mouse_grab.has_value()) {
 			if (PhysicsBody* body = try_get_component_ptr(&m_bodies, m_mouse_grab->entity_id)) {
+				/* Grabbed entity follows mouse */
 				body->position = game->input.mouse_position - m_mouse_grab->relative_position;
+
+				/* Extend deltas from grab location */
+				const Vector2 delta = m_mouse_grab->global_position - game->input.mouse_position;
+				const RectangleCorners corners = rectangle_corners(body->rectangle + body->position);
+				m_grab_deltas = {
+					LineSegment { corners.top_left, corners.top_left + delta },
+					LineSegment { corners.top_right, corners.top_right + delta },
+					LineSegment { corners.bottom_left, corners.bottom_left + delta },
+					LineSegment { corners.bottom_right, corners.bottom_right + delta },
+				};
 			}
+		} else {
+			m_grab_deltas.clear();
 		}
 
 		/* Define event handlers */
@@ -152,7 +165,7 @@ void DebugScene::update(Game* game) {
 	}
 }
 
-void DebugScene::render(const Game& game) const {
+void DebugScene::render(const Game& /*game*/) const {
 	/* Draw bodies */
 	for (const auto& [entity_id, body] : m_bodies) {
 		const bool is_grabbed = m_mouse_grab ? m_mouse_grab->entity_id == entity_id : false;
@@ -160,13 +173,7 @@ void DebugScene::render(const Game& game) const {
 	}
 
 	/* Draw delta lines */
-	if (m_mouse_grab.has_value()) {
-		const PhysicsBody body = try_get_component(m_bodies, m_mouse_grab->entity_id).value();
-		const Vector2 delta = m_mouse_grab->global_position - game.input.mouse_position;
-		const RectangleCorners corners = rectangle_corners(body.rectangle + body.position);
-		Raylib_DrawLineV(corners.top_left, corners.top_left + delta, YELLOW);
-		Raylib_DrawLineV(corners.top_right, corners.top_right + delta, YELLOW);
-		Raylib_DrawLineV(corners.bottom_left, corners.bottom_left + delta, YELLOW);
-		Raylib_DrawLineV(corners.bottom_right, corners.bottom_right + delta, YELLOW);
+	for (const LineSegment& line : m_grab_deltas) {
+		Raylib_DrawLineV(line.start, line.end, YELLOW);
 	}
 }
