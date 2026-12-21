@@ -6,6 +6,19 @@ static Vector2 Vector2Orthogonal(Vector2 v) {
 	return Vector2 { -v.y, v.x };
 }
 
+std::vector<LineSegment> rectangle_line_segments(Rectangle rect) {
+	const Vector2 top_left = { rect.x, rect.y };
+	const Vector2 top_right = { rect.x + rect.width, rect.y };
+	const Vector2 bottom_left = { rect.x, rect.y + rect.height };
+	const Vector2 bottom_right = { rect.x + rect.width, rect.y + rect.height };
+	return {
+		LineSegment { top_left, top_right }, // top
+		LineSegment { top_left, bottom_left }, // left
+		LineSegment { bottom_left, bottom_right }, // bottom
+		LineSegment { top_right, bottom_right }, // right
+	};
+}
+
 std::optional<Vector2> segment_segment_intersection(LineSegment a, LineSegment b) {
 	const Vector2 delta_a = a.end - a.start;
 	const Vector2 delta_b = b.end - b.start;
@@ -32,4 +45,14 @@ std::optional<Vector2> segment_segment_intersection(LineSegment a, LineSegment b
 
 	// Return point of intersection
 	return a.start + t * delta_a;
+}
+
+std::vector<Vector2> segment_rectangle_intersections(LineSegment line, Rectangle rectangle) {
+	std::vector<Vector2> intersections;
+	for (LineSegment rect_side : rectangle_line_segments(rectangle)) {
+		if (std::optional<Vector2> intersection = segment_segment_intersection(line, rect_side)) {
+			intersections.push_back(intersection.value());
+		}
+	}
+	return intersections;
 }

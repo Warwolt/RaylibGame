@@ -116,20 +116,31 @@ void DebugScene::update(Game* game) {
 		}
 
 		/* Update mouse grab */
+		m_intersections.clear();
 		if (m_mouse_grab.has_value()) {
-			if (PhysicsBody* body = try_get_component_ptr(&m_bodies, m_mouse_grab->entity_id)) {
+			if (PhysicsBody* grabbed_body = try_get_component_ptr(&m_bodies, m_mouse_grab->entity_id)) {
 				/* Grabbed entity follows mouse */
-				body->position = game->input.mouse_position - m_mouse_grab->relative_position;
+				grabbed_body->position = game->input.mouse_position - m_mouse_grab->relative_position;
 
 				/* Extend deltas from grab location */
 				const Vector2 delta = m_mouse_grab->global_position - game->input.mouse_position;
-				const RectangleCorners corners = rectangle_corners(body->rectangle + body->position);
+				const RectangleCorners corners = rectangle_corners(grabbed_body->rectangle + grabbed_body->position);
 				m_grab_deltas = {
 					LineSegment { corners.top_left, corners.top_left + delta },
 					LineSegment { corners.top_right, corners.top_right + delta },
 					LineSegment { corners.bottom_left, corners.bottom_left + delta },
 					LineSegment { corners.bottom_right, corners.bottom_right + delta },
 				};
+
+				/* Compute intersections */
+				for (const LineSegment& line : m_grab_deltas) {
+					for (auto& [entity_id, body] : m_bodies) {
+						if (entity_id == m_mouse_grab->entity_id) {
+							continue;
+						}
+						m_intersections.append_range(segment_rectangle_intersections(line, body.rectangle + body.position));
+					}
+				}
 			}
 		} else {
 			m_grab_deltas.clear();
@@ -175,5 +186,10 @@ void DebugScene::render(const Game& /*game*/) const {
 	/* Draw delta lines */
 	for (const LineSegment& line : m_grab_deltas) {
 		Raylib_DrawLineV(line.start, line.end, YELLOW);
+	}
+
+	/* Draw intersection points */
+	for (Vector2 intersection : m_intersections) {
+		Raylib_DrawCircleV(intersection, 2, RED);
 	}
 }
