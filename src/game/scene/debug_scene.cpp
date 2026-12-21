@@ -138,15 +138,22 @@ void DebugScene::update(Game* game) {
 }
 
 void DebugScene::render(const Game& game) const {
-	/* Draw bodies*/
+	/* Draw bodies */
 	for (const auto& [entity_id, body] : m_bodies) {
 		Raylib_DrawRectangleLinesEx(body.shape + body.position, 1.0f, GREEN);
 	}
 
-	/* Draw delta line */
+	/* Draw delta lines */
 	if (m_mouse_grab.has_value()) {
-		const Vector2 start = m_mouse_grab->global_position;
-		const Vector2 end = game.input.mouse_position;
-		Raylib_DrawLineV(start, end, YELLOW);
+		const PhysicsBody body = try_get_component(m_bodies, m_mouse_grab->entity_id).value();
+		const Vector2 delta = m_mouse_grab->global_position - game.input.mouse_position;
+		const Vector2 top_left = body.position + Vector2 { 0, 0 };
+		const Vector2 top_right = body.position + Vector2 { body.shape.width, 0 };
+		const Vector2 bottom_left = body.position + Vector2 { 0, body.shape.height };
+		const Vector2 bottom_right = body.position + Vector2 { body.shape.width, body.shape.height };
+		Raylib_DrawLineV(top_left, top_left + delta, YELLOW);
+		Raylib_DrawLineV(top_right, top_right + delta, YELLOW);
+		Raylib_DrawLineV(bottom_left, bottom_left + delta, YELLOW);
+		Raylib_DrawLineV(bottom_right, bottom_right + delta, YELLOW);
 	}
 }
