@@ -125,10 +125,10 @@ void DebugScene::update(Game* game) {
 				const Vector2 delta = m_mouse_grab->global_position - game->input.mouse_position;
 				const RectangleCorners corners = rectangle_corners(grabbed_body->rectangle + grabbed_body->position);
 				m_grab_deltas = {
-					LineSegment { corners.top_left, corners.top_left + delta },
-					LineSegment { corners.top_right, corners.top_right + delta },
-					LineSegment { corners.bottom_left, corners.bottom_left + delta },
-					LineSegment { corners.bottom_right, corners.bottom_right + delta },
+					LineSegment { corners.top_left + delta, corners.top_left },
+					LineSegment { corners.top_right + delta, corners.top_right },
+					LineSegment { corners.bottom_left + delta, corners.bottom_left },
+					LineSegment { corners.bottom_right + delta, corners.bottom_right },
 				};
 
 				/* Compute constrained grab deltas  */
@@ -139,7 +139,7 @@ void DebugScene::update(Game* game) {
 						}
 						const std::vector<Vector2> intersections = segment_rectangle_intersections(line, body.rectangle + body.position);
 						for (Vector2 intersection : intersections) {
-							m_constrained_grab_deltas.push_back(LineSegment { .start = intersection, .end = line.end });
+							m_constrained_grab_deltas.push_back(LineSegment { .start = line.start, .end = intersection });
 						}
 					}
 				}
@@ -193,6 +193,6 @@ void DebugScene::render(const Game& /*game*/) const {
 	/* Draw constrained delta lines */
 	for (LineSegment line : m_constrained_grab_deltas) {
 		Raylib_DrawLineV(line.start, line.end, RED);
-		Raylib_DrawCircleV(line.start, 2, RED);
+		Raylib_DrawCircleV(line.end, 2, RED);
 	}
 }
