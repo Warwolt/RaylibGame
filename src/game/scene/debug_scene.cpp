@@ -70,7 +70,7 @@ void DebugScene::initialize(Game* /*game*/) {
 	};
 
 	add_box_entity(Vector2 { 100, 100 }, Rectangle { 0, 0, 50, 50 });
-	add_box_entity(Vector2 { 200, 50 }, Rectangle { 0, 0, 50, 50 });
+	add_box_entity(Vector2 { 200, 50 }, Rectangle { 0, 0, 100, 50 });
 	add_box_entity(Vector2 { 175, 150 }, Rectangle { 0, 0, 50, 50 });
 }
 
@@ -115,7 +115,6 @@ void DebugScene::update(Game* game) {
 		}
 
 		/* Update mouse grab */
-		m_intersections.clear();
 		m_constrained_grab_deltas.clear();
 		if (m_mouse_grab.has_value()) {
 			if (PhysicsBody* grabbed_body = try_get_component_ptr(&m_bodies, m_mouse_grab->entity_id)) {
@@ -138,9 +137,7 @@ void DebugScene::update(Game* game) {
 						if (entity_id == m_mouse_grab->entity_id) {
 							continue;
 						}
-						std::vector<Vector2> intersections = segment_rectangle_intersections(line, body.rectangle + body.position);
-						m_intersections.append_range(intersections);
-
+						const std::vector<Vector2> intersections = segment_rectangle_intersections(line, body.rectangle + body.position);
 						for (Vector2 intersection : intersections) {
 							m_constrained_grab_deltas.push_back(LineSegment { .start = intersection, .end = line.end });
 						}
@@ -196,10 +193,6 @@ void DebugScene::render(const Game& /*game*/) const {
 	/* Draw constrained delta lines */
 	for (LineSegment line : m_constrained_grab_deltas) {
 		Raylib_DrawLineV(line.start, line.end, RED);
-	}
-
-	/* Draw intersection points */
-	for (Vector2 intersection : m_intersections) {
-		Raylib_DrawCircleV(intersection, 2, RED);
+		Raylib_DrawCircleV(line.start, 2, RED);
 	}
 }

@@ -74,5 +74,4 @@ private:
 	std::optional<MouseGrabState> m_mouse_grab;
 	std::vector<LineSegment> m_grab_deltas;
 	std::vector<LineSegment> m_constrained_grab_deltas;
-	std::vector<Vector2> m_intersections; // FIXME: remove, don't need it no more
 };
