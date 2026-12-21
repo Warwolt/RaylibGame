@@ -45,13 +45,29 @@ std::vector<EntityID> get_entity_intersection(const EntityComponentMap<T>& lhs, 
 	return intersection;
 }
 
+struct RectangleCorners {
+	Vector2 top_left;
+	Vector2 top_right;
+	Vector2 bottom_left;
+	Vector2 bottom_right;
+};
+
+RectangleCorners rectangle_corners(Rectangle rect) {
+	return {
+		.top_left = Vector2 { rect.x + 0, rect.y + 0 },
+		.top_right = Vector2 { rect.x + rect.width, rect.y + 0 },
+		.bottom_left = Vector2 { rect.x + 0, rect.y + rect.height },
+		.bottom_right = Vector2 { rect.x + rect.width, rect.y + rect.height },
+	};
+}
+
 constexpr EntityID rectangle_1 = EntityID(1);
 constexpr EntityID rectangle_2 = EntityID(2);
 
 void DebugScene::initialize(Game* /*game*/) {
 	m_bodies = {
-		{ rectangle_1, PhysicsBody { .position = Vector2 { 100, 100 }, .shape = Rectangle { 0, 0, 50, 50 } } },
-		{ rectangle_2, PhysicsBody { .position = Vector2 { 200, 50 }, .shape = Rectangle { 0, 0, 50, 50 } } },
+		{ rectangle_1, PhysicsBody { .position = Vector2 { 100, 100 }, .rectangle = Rectangle { 0, 0, 50, 50 } } },
+		{ rectangle_2, PhysicsBody { .position = Vector2 { 200, 50 }, .rectangle = Rectangle { 0, 0, 50, 50 } } },
 	};
 	m_interaction_states = {
 		{ rectangle_1, InteractionState {} },
@@ -73,7 +89,7 @@ void DebugScene::update(Game* game) {
 		/* Entity hover state */
 		for (auto& [entity_id, body] : m_bodies) {
 			if (InteractionState* state = try_get_component_ptr(&m_interaction_states, entity_id)) {
-				state->is_hovered = Raylib_CheckCollisionPointRec(game->input.mouse_position, body.shape + body.position);
+				state->is_hovered = Raylib_CheckCollisionPointRec(game->input.mouse_position, body.rectangle + body.position);
 			}
 		}
 
@@ -131,6 +147,16 @@ void DebugScene::update(Game* game) {
 		/* Move grabbed entity */
 		if (m_mouse_grab.has_value()) {
 			if (PhysicsBody* body = try_get_component_ptr(&m_bodies, m_mouse_grab->entity_id)) {
+				// FIXME:
+				// Check if body overlaps another body
+				//
+				// Let delta = mouse_position - grab_position
+				//
+				// Create a parallelogram by extending the delta from each corner of this body.
+				// Check if either of those 4 lines intersect with any lines of any other body.
+				//
+				// If there's an intersection, create a collided_delta
+				// Let the new position be grabbed position + collided_delta
 				body->position = game->input.mouse_position - m_mouse_grab->relative_position;
 			}
 		}
@@ -140,20 +166,18 @@ void DebugScene::update(Game* game) {
 void DebugScene::render(const Game& game) const {
 	/* Draw bodies */
 	for (const auto& [entity_id, body] : m_bodies) {
-		Raylib_DrawRectangleLinesEx(body.shape + body.position, 1.0f, GREEN);
+		const bool is_grabbed = m_mouse_grab ? m_mouse_grab->entity_id == entity_id : false;
+		Raylib_DrawRectangleLinesEx(body.rectangle + body.position, 1.0f, is_grabbed ? YELLOW : GREEN);
 	}
 
 	/* Draw delta lines */
 	if (m_mouse_grab.has_value()) {
 		const PhysicsBody body = try_get_component(m_bodies, m_mouse_grab->entity_id).value();
 		const Vector2 delta = m_mouse_grab->global_position - game.input.mouse_position;
-		const Vector2 top_left = body.position + Vector2 { 0, 0 };
-		const Vector2 top_right = body.position + Vector2 { body.shape.width, 0 };
-		const Vector2 bottom_left = body.position + Vector2 { 0, body.shape.height };
-		const Vector2 bottom_right = body.position + Vector2 { body.shape.width, body.shape.height };
-		Raylib_DrawLineV(top_left, top_left + delta, YELLOW);
-		Raylib_DrawLineV(top_right, top_right + delta, YELLOW);
-		Raylib_DrawLineV(bottom_left, bottom_left + delta, YELLOW);
-		Raylib_DrawLineV(bottom_right, bottom_right + delta, YELLOW);
+		const RectangleCorners corners = rectangle_corners(body.rectangle + body.position);
+		Raylib_DrawLineV(corners.top_left, corners.top_left + delta, YELLOW);
+		Raylib_DrawLineV(corners.top_right, corners.top_right + delta, YELLOW);
+		Raylib_DrawLineV(corners.bottom_left, corners.bottom_left + delta, YELLOW);
+		Raylib_DrawLineV(corners.bottom_right, corners.bottom_right + delta, YELLOW);
 	}
 }

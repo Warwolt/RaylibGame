@@ -49,7 +49,7 @@ struct Event {
 
 struct PhysicsBody {
 	Vector2 position;
-	Rectangle shape;
+	Rectangle rectangle;
 };
 
 struct MouseGrabState {
