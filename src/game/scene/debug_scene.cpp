@@ -63,69 +63,76 @@ void DebugScene::deinitialize(Game* /*game*/) {
 }
 
 void DebugScene::update(Game* game) {
-	/* Quit */
-	if (game->input.action_pressed(InputAction::ACTION_UI_BACK)) {
-		game->scenes.queue_pop_scene();
-	}
-
-	/* Entity hover state */
-	for (auto& [entity_id, body] : m_bodies) {
-		if (InteractionState* state = try_get_component_ptr(&m_interaction_states, entity_id)) {
-			state->is_hovered = Raylib_CheckCollisionPointRec(game->input.mouse_position, body.shape + body.position);
+	/* Handle input */
+	{
+		/* Quit */
+		if (game->input.action_pressed(InputAction::ACTION_UI_BACK)) {
+			game->scenes.queue_pop_scene();
 		}
-	}
 
-	/* Emit mouse click event */
-	if (game->input.left_mouse_button_pressed()) {
-		std::optional<EntityID> target;
-		for (auto& [entity_id, state] : m_interaction_states) {
-			if (state.is_hovered) {
-				target = entity_id;
-				break;
+		/* Entity hover state */
+		for (auto& [entity_id, body] : m_bodies) {
+			if (InteractionState* state = try_get_component_ptr(&m_interaction_states, entity_id)) {
+				state->is_hovered = Raylib_CheckCollisionPointRec(game->input.mouse_position, body.shape + body.position);
 			}
 		}
-		m_events.push_back(
-			Event {
-				MouseClickEvent {
-					.target = target,
-					.position = game->input.mouse_position,
-				},
-			}
-		);
-	}
 
-	/* Event handlers */
-	const auto on_mouse_click = [&](MouseClickEvent event) {
-		if (!m_mouse_grab.has_value()) {
-			/* Grab clicked entity */
-			if (event.target.has_value()) {
-				const EntityID clicked_entity = event.target.value();
-				if (std::optional<PhysicsBody> body = try_get_component(m_bodies, clicked_entity)) {
-					m_mouse_grab = MouseGrabState {
-						.entity_id = clicked_entity,
-						.relative_position = event.position - body->position,
-						.global_position = event.position,
-					};
+		/* Emit mouse click event */
+		if (game->input.left_mouse_button_pressed()) {
+			std::optional<EntityID> target;
+			for (auto& [entity_id, state] : m_interaction_states) {
+				if (state.is_hovered) {
+					target = entity_id;
+					break;
 				}
 			}
-		} else {
-			/* Release grabbed entity */
-			m_mouse_grab = {};
-		}
-	};
-
-	/* Handle events */
-	for (Event event : m_events) {
-		if (MouseClickEvent* click_event = event.mouse_click_event()) {
-			on_mouse_click(*click_event);
+			m_events.push_back(
+				Event {
+					MouseClickEvent {
+						.target = target,
+						.position = game->input.mouse_position,
+					},
+				}
+			);
 		}
 	}
-	m_events.clear();
 
-	/* Update entities */
-	if (m_mouse_grab.has_value()) {
-		if (PhysicsBody* body = try_get_component_ptr(&m_bodies, m_mouse_grab->entity_id)) {
-			body->position = game->input.mouse_position - m_mouse_grab->relative_position;
+	/* Handle events */
+	{
+		const auto on_mouse_click = [&](MouseClickEvent event) {
+			if (!m_mouse_grab.has_value()) {
+				/* Grab clicked entity */
+				if (event.target.has_value()) {
+					const EntityID clicked_entity = event.target.value();
+					if (std::optional<PhysicsBody> body = try_get_component(m_bodies, clicked_entity)) {
+						m_mouse_grab = MouseGrabState {
+							.entity_id = clicked_entity,
+							.relative_position = event.position - body->position,
+							.global_position = event.position,
+						};
+					}
+				}
+			} else {
+				/* Release grabbed entity */
+				m_mouse_grab = {};
+			}
+		};
+
+		for (Event event : m_events) {
+			if (MouseClickEvent* click_event = event.mouse_click_event()) {
+				on_mouse_click(*click_event);
+			}
+		}
+		m_events.clear();
+	}
+
+	/* Update */
+	{
+		/* Move grabbed entity */
+		if (m_mouse_grab.has_value()) {
+			if (PhysicsBody* body = try_get_component_ptr(&m_bodies, m_mouse_grab->entity_id)) {
+				body->position = game->input.mouse_position - m_mouse_grab->relative_position;
+			}
 		}
 	}
 }
