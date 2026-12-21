@@ -116,6 +116,7 @@ void DebugScene::update(Game* game) {
 
 		/* Update mouse grab */
 		m_intersections.clear();
+		m_constrained_grab_deltas.clear();
 		if (m_mouse_grab.has_value()) {
 			if (PhysicsBody* grabbed_body = try_get_component_ptr(&m_bodies, m_mouse_grab->entity_id)) {
 				/* Grabbed entity follows mouse */
@@ -131,13 +132,18 @@ void DebugScene::update(Game* game) {
 					LineSegment { corners.bottom_right, corners.bottom_right + delta },
 				};
 
-				/* Compute intersections */
+				/* Compute constrained grab deltas  */
 				for (const LineSegment& line : m_grab_deltas) {
 					for (auto& [entity_id, body] : m_bodies) {
 						if (entity_id == m_mouse_grab->entity_id) {
 							continue;
 						}
-						m_intersections.append_range(segment_rectangle_intersections(line, body.rectangle + body.position));
+						std::vector<Vector2> intersections = segment_rectangle_intersections(line, body.rectangle + body.position);
+						m_intersections.append_range(intersections);
+
+						for (Vector2 intersection : intersections) {
+							m_constrained_grab_deltas.push_back(LineSegment { .start = intersection, .end = line.end });
+						}
 					}
 				}
 			}
@@ -183,8 +189,13 @@ void DebugScene::render(const Game& /*game*/) const {
 	}
 
 	/* Draw delta lines */
-	for (const LineSegment& line : m_grab_deltas) {
+	for (LineSegment line : m_grab_deltas) {
 		Raylib_DrawLineV(line.start, line.end, YELLOW);
+	}
+
+	/* Draw constrained delta lines */
+	for (LineSegment line : m_constrained_grab_deltas) {
+		Raylib_DrawLineV(line.start, line.end, RED);
 	}
 
 	/* Draw intersection points */
