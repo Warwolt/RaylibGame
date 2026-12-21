@@ -113,8 +113,16 @@ void DebugScene::update(Game* game) {
 		}
 	}
 
-	/* Handle events */
+	/* Update */
 	{
+		/* Move grabbed entity */
+		if (m_mouse_grab.has_value()) {
+			if (PhysicsBody* body = try_get_component_ptr(&m_bodies, m_mouse_grab->entity_id)) {
+				body->position = game->input.mouse_position - m_mouse_grab->relative_position;
+			}
+		}
+
+		/* Define event handlers */
 		const auto on_mouse_click = [&](MouseClickEvent event) {
 			if (!m_mouse_grab.has_value()) {
 				/* Grab clicked entity */
@@ -134,32 +142,13 @@ void DebugScene::update(Game* game) {
 			}
 		};
 
+		/* Emit events */
 		for (Event event : m_events) {
 			if (MouseClickEvent* click_event = event.mouse_click_event()) {
 				on_mouse_click(*click_event);
 			}
 		}
 		m_events.clear();
-	}
-
-	/* Update */
-	{
-		/* Move grabbed entity */
-		if (m_mouse_grab.has_value()) {
-			if (PhysicsBody* body = try_get_component_ptr(&m_bodies, m_mouse_grab->entity_id)) {
-				// FIXME:
-				// Check if body overlaps another body
-				//
-				// Let delta = mouse_position - grab_position
-				//
-				// Create a parallelogram by extending the delta from each corner of this body.
-				// Check if either of those 4 lines intersect with any lines of any other body.
-				//
-				// If there's an intersection, create a collided_delta
-				// Let the new position be grabbed position + collided_delta
-				body->position = game->input.mouse_position - m_mouse_grab->relative_position;
-			}
-		}
 	}
 }
 
