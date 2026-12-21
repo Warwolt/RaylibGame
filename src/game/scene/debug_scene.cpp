@@ -163,6 +163,21 @@ void DebugScene::update(Game* game) {
 					}
 				}
 			} else {
+				/* Collision-resolved entity placement */
+				if (PhysicsBody* body = try_get_component_ptr(&m_bodies, m_mouse_grab->entity_id)) {
+					const auto it = std::min_element(m_constrained_grab_deltas.begin(), m_constrained_grab_deltas.end(), [](LineSegment lhs, LineSegment rhs) {
+						return Vector2LengthSqr(lhs.end - lhs.start) < Vector2LengthSqr(rhs.end - rhs.start);
+					});
+					if (it != m_constrained_grab_deltas.end()) {
+						// Goal: make sure bodies are separated by 1 pixel
+						// - What direction is the delta?
+						// - Can we push an extra amount so the rects are visually separated by 1 pixel? (i.e. next to each other, not overlapping).
+						const Vector2 original_position = m_mouse_grab->global_position - m_mouse_grab->relative_position;
+						const Vector2 delta = it->end - it->start;
+						body->position = original_position + delta;
+					}
+				}
+
 				/* Release grabbed entity */
 				m_mouse_grab = {};
 			}
