@@ -68,7 +68,7 @@ void DebugScene::update(Game* game) {
 		game->scenes.queue_pop_scene();
 	}
 
-	/* Rectangle hover */
+	/* Entity hover state */
 	for (auto& [entity_id, body] : m_bodies) {
 		if (InteractionState* state = try_get_component_ptr(&m_interaction_states, entity_id)) {
 			state->is_hovered = Raylib_CheckCollisionPointRec(game->input.mouse_position, body.shape + body.position);
@@ -96,20 +96,21 @@ void DebugScene::update(Game* game) {
 
 	/* Event handlers */
 	const auto on_mouse_click = [&](MouseClickEvent event) {
-		if (m_mouse_grab.has_value()) {
-			/* Release grabbed entity */
-			m_mouse_grab = {};
-		} else {
+		if (!m_mouse_grab.has_value()) {
 			/* Grab clicked entity */
 			if (event.target.has_value()) {
 				const EntityID clicked_entity = event.target.value();
 				if (std::optional<PhysicsBody> body = try_get_component(m_bodies, clicked_entity)) {
 					m_mouse_grab = MouseGrabState {
 						.entity_id = clicked_entity,
-						.grab_position = event.position - body->position,
+						.relative_position = event.position - body->position,
+						.global_position = event.position,
 					};
 				}
 			}
+		} else {
+			/* Release grabbed entity */
+			m_mouse_grab = {};
 		}
 	};
 
@@ -124,13 +125,21 @@ void DebugScene::update(Game* game) {
 	/* Update entities */
 	if (m_mouse_grab.has_value()) {
 		if (PhysicsBody* body = try_get_component_ptr(&m_bodies, m_mouse_grab->entity_id)) {
-			body->position = game->input.mouse_position - m_mouse_grab->grab_position;
+			body->position = game->input.mouse_position - m_mouse_grab->relative_position;
 		}
 	}
 }
 
-void DebugScene::render(const Game& /*game*/) const {
+void DebugScene::render(const Game& game) const {
+	/* Draw bodies*/
 	for (const auto& [entity_id, body] : m_bodies) {
 		Raylib_DrawRectangleLinesEx(body.shape + body.position, 1.0f, GREEN);
+	}
+
+	/* Draw delta line */
+	if (m_mouse_grab.has_value()) {
+		const Vector2 start = m_mouse_grab->global_position;
+		const Vector2 end = game.input.mouse_position;
+		Raylib_DrawLineV(start, end, YELLOW);
 	}
 }

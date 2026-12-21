@@ -54,7 +54,8 @@ struct PhysicsBody {
 
 struct MouseGrabState {
 	EntityID entity_id;
-	Vector2 grab_position; // relative to entity top left corner
+	Vector2 relative_position;
+	Vector2 global_position;
 };
 
 class DebugScene {
