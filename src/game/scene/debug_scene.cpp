@@ -86,14 +86,7 @@ void DebugScene::update(Game* game) {
 			game->scenes.queue_pop_scene();
 		}
 
-		/* Entity hover state */
-		for (auto& [entity_id, body] : m_bodies) {
-			if (InteractionState* state = try_get_component_ptr(&m_interaction_states, entity_id)) {
-				state->is_hovered = Raylib_CheckCollisionPointRec(game->input.mouse_position, body.rectangle + body.position);
-			}
-		}
-
-		/* Emit mouse click event */
+		/* Queue mouse events */
 		if (game->input.left_mouse_button_pressed()) {
 			std::optional<EntityID> target;
 			for (auto& [entity_id, state] : m_interaction_states) {
@@ -115,6 +108,13 @@ void DebugScene::update(Game* game) {
 
 	/* Update */
 	{
+		/* Entity hover state */
+		for (auto& [entity_id, body] : m_bodies) {
+			if (InteractionState* state = try_get_component_ptr(&m_interaction_states, entity_id)) {
+				state->is_hovered = Raylib_CheckCollisionPointRec(game->input.mouse_position, body.rectangle + body.position);
+			}
+		}
+
 		/* Move grabbed entity */
 		if (m_mouse_grab.has_value()) {
 			if (PhysicsBody* body = try_get_component_ptr(&m_bodies, m_mouse_grab->entity_id)) {
