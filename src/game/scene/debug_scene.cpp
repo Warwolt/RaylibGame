@@ -94,25 +94,29 @@ void DebugScene::update(Game* game) {
 		);
 	}
 
-	/* Handle entity events */
-	for (Event event : m_events) {
-		/* Handle mouse click */
-		if (MouseClickEvent* click_event = event.mouse_click_event()) {
-			if (m_mouse_grab.has_value()) {
-				/* Release grabbed entity */
-				m_mouse_grab = {};
-			} else {
-				/* Grab clicked entity */
-				if (click_event->target.has_value()) {
-					const EntityID clicked_entity = click_event->target.value();
-					if (std::optional<PhysicsBody> body = try_get_component(m_bodies, clicked_entity)) {
-						m_mouse_grab = MouseGrabState {
-							.entity_id = clicked_entity,
-							.grab_position = click_event->position - body->position,
-						};
-					}
+	/* Event handlers */
+	const auto on_mouse_click = [&](MouseClickEvent event) {
+		if (m_mouse_grab.has_value()) {
+			/* Release grabbed entity */
+			m_mouse_grab = {};
+		} else {
+			/* Grab clicked entity */
+			if (event.target.has_value()) {
+				const EntityID clicked_entity = event.target.value();
+				if (std::optional<PhysicsBody> body = try_get_component(m_bodies, clicked_entity)) {
+					m_mouse_grab = MouseGrabState {
+						.entity_id = clicked_entity,
+						.grab_position = event.position - body->position,
+					};
 				}
 			}
+		}
+	};
+
+	/* Handle events */
+	for (Event event : m_events) {
+		if (MouseClickEvent* click_event = event.mouse_click_event()) {
+			on_mouse_click(*click_event);
 		}
 	}
 	m_events.clear();
