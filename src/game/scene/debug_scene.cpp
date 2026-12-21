@@ -61,18 +61,17 @@ RectangleCorners rectangle_corners(Rectangle rect) {
 	};
 }
 
-constexpr EntityID rectangle_1 = EntityID(1);
-constexpr EntityID rectangle_2 = EntityID(2);
-
 void DebugScene::initialize(Game* /*game*/) {
-	m_bodies = {
-		{ rectangle_1, PhysicsBody { .position = Vector2 { 100, 100 }, .rectangle = Rectangle { 0, 0, 50, 50 } } },
-		{ rectangle_2, PhysicsBody { .position = Vector2 { 200, 50 }, .rectangle = Rectangle { 0, 0, 50, 50 } } },
+	const auto add_box_entity = [&](Vector2 position, Rectangle rectangle) {
+		static EntityID entity_id = { 1 };
+		m_bodies[entity_id] = PhysicsBody { .position = position, .rectangle = rectangle };
+		m_interaction_states[entity_id] = InteractionState {};
+		entity_id.value++;
 	};
-	m_interaction_states = {
-		{ rectangle_1, InteractionState {} },
-		{ rectangle_2, InteractionState {} },
-	};
+
+	add_box_entity(Vector2 { 100, 100 }, Rectangle { 0, 0, 50, 50 });
+	add_box_entity(Vector2 { 200, 50 }, Rectangle { 0, 0, 50, 50 });
+	add_box_entity(Vector2 { 175, 150 }, Rectangle { 0, 0, 50, 50 });
 }
 
 void DebugScene::deinitialize(Game* /*game*/) {
