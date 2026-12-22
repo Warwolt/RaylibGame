@@ -47,10 +47,10 @@ std::optional<Vector2> segment_segment_intersection(LineSegment a, LineSegment b
 	return a.start + t * delta_a;
 }
 
-std::vector<Vector2> segment_rectangle_intersections(LineSegment line, Rectangle rectangle) {
+std::vector<Vector2> segment_rectangle_intersections(LineSegment segment, Rectangle rectangle) {
 	std::vector<Vector2> intersections;
 	for (LineSegment rect_side : rectangle_line_segments(rectangle)) {
-		if (std::optional<Vector2> intersection = segment_segment_intersection(line, rect_side)) {
+		if (std::optional<Vector2> intersection = segment_segment_intersection(segment, rect_side)) {
 			intersections.push_back(intersection.value());
 		}
 	}

@@ -24,12 +24,25 @@ static std::vector<T> operator+(const std::vector<T>& lhs, const std::vector<T>&
 	return result;
 }
 
-Image static render_segment_intersections(std::vector<LineSegment> segments, std::vector<Vector2> intersections) {
+Image static render_segment_segment_intersections(std::vector<LineSegment> segments, std::vector<Vector2> intersections) {
 	return snapshots::render_image(SCREEN_SIZE, [&]() {
 		// Draw segments
 		for (LineSegment segment : segments) {
 			Raylib_DrawLineV(segment.start, segment.end, GREEN);
 		}
+
+		// Draw intersections
+		for (Vector2 intersection : intersections) {
+			Raylib_DrawCircleV(intersection, 3.0f, RED);
+		}
+	});
+}
+
+Image static render_segment_rectangle_intersections(LineSegment segment, Rectangle rectangle, std::vector<Vector2> intersections) {
+	return snapshots::render_image(SCREEN_SIZE, [&]() {
+		// Draw segment and rectangle
+		Raylib_DrawLineV(segment.start, segment.end, GREEN);
+		Raylib_DrawRectangleLinesEx(rectangle, 1.0f, GREEN);
 
 		// Draw intersections
 		for (Vector2 intersection : intersections) {
@@ -53,12 +66,23 @@ public:
 
 #pragma region Intersections
 
+TEST_F(PhysicsSnapshotTests, Intersections_SegmentSegment_ParallellSegments_NoIntersections) {
+	const LineSegment segment_a = { .start = { 0, 0 }, .end = { 100, 100 } };
+	const LineSegment segment_b = { .start = { 20, 0 }, .end = { 120, 100 } };
+
+	const std::optional<Vector2> intersection = segment_segment_intersection(segment_a, segment_b);
+	const Image image = render_segment_segment_intersections({ segment_a, segment_b }, to_vector(intersection));
+
+	EXPECT_EQ(intersection, std::nullopt);
+	EXPECT_SNAPSHOT_EQ(image);
+}
+
 TEST_F(PhysicsSnapshotTests, Intersections_SegmentSegment_CrossingLines_OneIntersection) {
 	const LineSegment segment_a = { .start = { 0, 0 }, .end = { 100, 100 } };
 	const LineSegment segment_b = { .start = { 100, 0 }, .end = { 0, 100 } };
 
 	const std::optional<Vector2> intersection = segment_segment_intersection(segment_a, segment_b);
-	const Image image = render_segment_intersections({ segment_a, segment_b }, to_vector(intersection));
+	const Image image = render_segment_segment_intersections({ segment_a, segment_b }, to_vector(intersection));
 
 	EXPECT_EQ(intersection, Vector2(50, 50));
 	EXPECT_SNAPSHOT_EQ(image);
@@ -73,7 +97,7 @@ TEST_F(PhysicsSnapshotTests, Intersections_SegmentSegment_Triangle_ThreeIntersec
 	const std::optional<Vector2> intersection2 = segment_segment_intersection(segment_a, segment_c);
 	const std::optional<Vector2> intersection3 = segment_segment_intersection(segment_b, segment_c);
 	const std::vector<Vector2> intersections = to_vector(intersection1) + to_vector(intersection2) + to_vector(intersection3);
-	const Image image = render_segment_intersections({ segment_a, segment_b, segment_c }, intersections);
+	const Image image = render_segment_segment_intersections({ segment_a, segment_b, segment_c }, intersections);
 
 	EXPECT_EQ(intersection1, Vector2(50, 50));
 	EXPECT_EQ(intersection2, Vector2(25, 25));
@@ -81,15 +105,21 @@ TEST_F(PhysicsSnapshotTests, Intersections_SegmentSegment_Triangle_ThreeIntersec
 	EXPECT_SNAPSHOT_EQ(image);
 }
 
-TEST_F(PhysicsSnapshotTests, Intersections_SegmentSegment_ParallellSegments_NoIntersections) {
-	const LineSegment segment_a = { .start = { 0, 0 }, .end = { 100, 100 } };
-	const LineSegment segment_b = { .start = { 20, 0 }, .end = { 120, 100 } };
+TEST_F(PhysicsSnapshotTests, Intersections_SegmentRectangle_Separated_NoIntersections) {
+	const LineSegment segment = { .start = { 6, 50 }, .end = { 48, 50 } };
+	const Rectangle rectangle = { .x = 55, .y = 30, .width = 40, .height = 40 };
 
-	const std::optional<Vector2> intersection = segment_segment_intersection(segment_a, segment_b);
-	const Image image = render_segment_intersections({ segment_a, segment_b }, to_vector(intersection));
+	const std::vector<Vector2> intersections = segment_rectangle_intersections(segment, rectangle);
+	const Image image = render_segment_rectangle_intersections(segment, rectangle, intersections);
 
-	EXPECT_EQ(intersection, std::nullopt);
+	EXPECT_TRUE(intersections.empty());
 	EXPECT_SNAPSHOT_EQ(image);
 }
+
+// segment rectangle intersections
+// - intersect nothing
+// - intersect one side
+// - intersect two sides
+// - intersect corner
 
 #pragma endregion
