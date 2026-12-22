@@ -2,6 +2,7 @@
 
 #include "test/snapshots.h"
 
+#include <gmock/gmock.h>
 #include <gtest/gtest.h>
 #include <raylib.h>
 #include <raymath.h>
@@ -125,6 +126,19 @@ TEST_F(PhysicsSnapshotTests, Intersections_SegmentRectangle_CrossingLeftSide_One
 
 	const std::vector<Vector2> expected_intersections = { Vector2 { 55, 50 } };
 	EXPECT_EQ(intersections, expected_intersections);
+	EXPECT_SNAPSHOT_EQ(image);
+}
+
+TEST_F(PhysicsSnapshotTests, Intersections_SegmentRectangle_DiagonalCrossing_TwoIntersections) {
+	using namespace testing;
+	const LineSegment segment = { .start = { 48, 51 }, .end = { 76, 23 } };
+	const Rectangle rectangle = { .x = 55, .y = 30, .width = 40, .height = 40 };
+
+	const std::vector<Vector2> intersections = segment_rectangle_intersections(segment, rectangle);
+	const Image image = render_segment_rectangle_intersections(segment, rectangle, intersections);
+
+	const std::vector<Vector2> expected_intersections = { Vector2 { 55, 44 }, Vector2 { 69, 30 } };
+	EXPECT_THAT(intersections, UnorderedElementsAreArray(expected_intersections));
 	EXPECT_SNAPSHOT_EQ(image);
 }
 
