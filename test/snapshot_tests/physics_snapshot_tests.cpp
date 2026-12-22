@@ -51,7 +51,9 @@ public:
 	}
 };
 
-TEST_F(PhysicsSnapshotTests, SegmentSegmentIntersection_CrossingLines) {
+#pragma region Intersections
+
+TEST_F(PhysicsSnapshotTests, Intersections_SegmentSegment_CrossingLines_OneIntersection) {
 	const LineSegment segment_a = { .start = { 0, 0 }, .end = { 100, 100 } };
 	const LineSegment segment_b = { .start = { 100, 0 }, .end = { 0, 100 } };
 
@@ -62,7 +64,7 @@ TEST_F(PhysicsSnapshotTests, SegmentSegmentIntersection_CrossingLines) {
 	EXPECT_SNAPSHOT_EQ(image);
 }
 
-TEST_F(PhysicsSnapshotTests, SegmentSegmentIntersection_Triangle) {
+TEST_F(PhysicsSnapshotTests, Intersections_SegmentSegment_Triangle_ThreeIntersections) {
 	const LineSegment segment_a = { .start = { 0, 0 }, .end = { 100, 100 } };
 	const LineSegment segment_b = { .start = { 100, 0 }, .end = { 0, 100 } };
 	const LineSegment segment_c = { .start = { 0, 25 }, .end = { 100, 25 } };
@@ -79,7 +81,7 @@ TEST_F(PhysicsSnapshotTests, SegmentSegmentIntersection_Triangle) {
 	EXPECT_SNAPSHOT_EQ(image);
 }
 
-TEST_F(PhysicsSnapshotTests, SegmentSegmentIntersection_ParallellSegments) {
+TEST_F(PhysicsSnapshotTests, Intersections_SegmentSegment_ParallellSegments_NoIntersections) {
 	const LineSegment segment_a = { .start = { 0, 0 }, .end = { 100, 100 } };
 	const LineSegment segment_b = { .start = { 20, 0 }, .end = { 120, 100 } };
 
@@ -89,3 +91,5 @@ TEST_F(PhysicsSnapshotTests, SegmentSegmentIntersection_ParallellSegments) {
 	EXPECT_EQ(intersection, std::nullopt);
 	EXPECT_SNAPSHOT_EQ(image);
 }
+
+#pragma endregion
