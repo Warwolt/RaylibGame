@@ -116,10 +116,16 @@ TEST_F(PhysicsSnapshotTests, Intersections_SegmentRectangle_Separated_NoIntersec
 	EXPECT_SNAPSHOT_EQ(image);
 }
 
-// segment rectangle intersections
-// - intersect nothing
-// - intersect one side
-// - intersect two sides
-// - intersect corner
+TEST_F(PhysicsSnapshotTests, Intersections_SegmentRectangle_CrossingLeftSide_OneIntersection) {
+	const LineSegment segment = { .start = { 34, 50 }, .end = { 76, 50 } };
+	const Rectangle rectangle = { .x = 55, .y = 30, .width = 40, .height = 40 };
+
+	const std::vector<Vector2> intersections = segment_rectangle_intersections(segment, rectangle);
+	const Image image = render_segment_rectangle_intersections(segment, rectangle, intersections);
+
+	const std::vector<Vector2> expected_intersections = { Vector2 { 55, 50 } };
+	EXPECT_EQ(intersections, expected_intersections);
+	EXPECT_SNAPSHOT_EQ(image);
+}
 
 #pragma endregion
