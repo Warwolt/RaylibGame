@@ -30,7 +30,7 @@ namespace snapshots {
     </style>
 </head>
 <body>
-	<div style="width: 600px; margin-inline: auto;">
+	<div style="width: 800px; margin-inline: auto;">
     	{}
 	</div>
 </body>
