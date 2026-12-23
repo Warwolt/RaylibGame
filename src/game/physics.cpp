@@ -56,3 +56,7 @@ std::vector<Vector2> segment_rectangle_intersections(LineSegment segment, Rectan
 	}
 	return intersections;
 }
+
+std::pair<Rectangle, Rectangle> resolve_collision(Rectangle rect1, Vector2 delta1, Rectangle rect2, Vector2 delta2) {
+	return std::make_pair(rect1, rect2);
+}

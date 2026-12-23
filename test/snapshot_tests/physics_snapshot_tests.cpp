@@ -25,7 +25,7 @@ static std::vector<T> operator+(const std::vector<T>& lhs, const std::vector<T>&
 	return result;
 }
 
-Image static render_segment_segment_intersections(std::vector<LineSegment> segments, std::vector<Vector2> intersections) {
+static Image render_segment_segment_intersections(std::vector<LineSegment> segments, std::vector<Vector2> intersections) {
 	return snapshots::render_image(SCREEN_SIZE, [&]() {
 		// Draw segments
 		for (LineSegment segment : segments) {
@@ -39,7 +39,7 @@ Image static render_segment_segment_intersections(std::vector<LineSegment> segme
 	});
 }
 
-Image static render_segment_rectangle_intersections(LineSegment segment, Rectangle rectangle, std::vector<Vector2> intersections) {
+static Image render_segment_rectangle_intersections(LineSegment segment, Rectangle rectangle, std::vector<Vector2> intersections) {
 	return snapshots::render_image(SCREEN_SIZE, [&]() {
 		// Draw segment and rectangle
 		Raylib_DrawLineV(segment.start, segment.end, GREEN);
@@ -48,6 +48,14 @@ Image static render_segment_rectangle_intersections(LineSegment segment, Rectang
 		// Draw intersections
 		for (Vector2 intersection : intersections) {
 			Raylib_DrawCircleV(intersection, 3.0f, RED);
+		}
+	});
+}
+
+static Image render_rectangles(std::vector<Rectangle> rectangles) {
+	return snapshots::render_image(SCREEN_SIZE, [&]() {
+		for (Rectangle rectangle : rectangles) {
+			Raylib_DrawRectangleLinesEx(rectangle, 1.0f, GREEN);
 		}
 	});
 }
@@ -139,6 +147,25 @@ TEST_F(PhysicsSnapshotTests, Intersections_SegmentRectangle_DiagonalCrossing_Two
 
 	const std::vector<Vector2> expected_intersections = { Vector2 { 55, 44 }, Vector2 { 69, 30 } };
 	EXPECT_THAT(intersections, UnorderedElementsAreArray(expected_intersections));
+	EXPECT_SNAPSHOT_EQ(image);
+}
+
+#pragma endregion
+
+#pragma region Collisions
+
+TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_NoDisplacement_NoChangeInPosition) {
+	const Rectangle rectangle_a = { .x = 5, .y = 30, .width = 40, .height = 40 };
+	const Rectangle rectangle_b = { .x = 55, .y = 30, .width = 40, .height = 40 };
+	const Vector2 delta_a = { 0, 0 };
+	const Vector2 delta_b = { 0, 0 };
+
+	// FIXME: would be cool to have a before and after image. need to support multiple snapshots per test in snapshots.cpp!
+	const auto& [moved_rectangle_a, moved_rectangle_b] = resolve_collision(rectangle_a, delta_a, rectangle_b, delta_b);
+	const Image image = render_rectangles({ moved_rectangle_a, moved_rectangle_b });
+
+	EXPECT_EQ(rectangle_a, moved_rectangle_a);
+	EXPECT_EQ(rectangle_b, moved_rectangle_b);
 	EXPECT_SNAPSHOT_EQ(image);
 }
 
