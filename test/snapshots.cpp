@@ -417,16 +417,31 @@ namespace snapshots {
 			std::vector<std::string> removed_files;
 			for (const SnapshotTestSuite& suite : g_context.all_suites) {
 				const std::filesystem::path suite_dir = snapshot_directory(suite.name);
-				for (const std::filesystem::directory_entry& entry : std::filesystem::directory_iterator(suite_dir)) {
-					const std::string filename = entry.path().stem().string();
-					const bool filename_matches_test_name = std::any_of(suite.tests.begin(), suite.tests.end(), [&](const SnapshotTestCase& test) {
-						return test.name == filename;
-					});
-					const bool file_is_png = entry.path().extension() == ".png";
-					if (file_is_png && !filename_matches_test_name) {
-						std::filesystem::remove(entry.path());
-						removed_files.push_back(entry.path().string());
+				if (!std::filesystem::exists(suite_dir)) {
+					continue;
+				}
+
+				/* Collect expected snapshot filenames, including indexed suffixes */
+				std::vector<std::filesystem::path> expected_filenames;
+				for (const SnapshotTestCase& test : suite.tests) {
+					for (size_t snapshot_index = 0; snapshot_index < test.results.size(); snapshot_index++) {
+						expected_filenames.push_back(snapshot_filepath(suite.name, test.name, snapshot_index).filename());
 					}
+				}
+
+				std::vector<std::filesystem::path> files_to_remove;
+				for (const std::filesystem::directory_entry& entry : std::filesystem::directory_iterator(suite_dir)) {
+					const std::filesystem::path filename = entry.path().filename();
+					const bool file_is_expected = std::find(expected_filenames.begin(), expected_filenames.end(), filename) != expected_filenames.end();
+					const bool file_is_png = entry.path().extension() == ".png";
+					if (file_is_png && !file_is_expected) {
+						files_to_remove.push_back(entry.path());
+					}
+				}
+
+				for (const std::filesystem::path& file : files_to_remove) {
+					std::filesystem::remove(file);
+					removed_files.push_back(file.string());
 				}
 			}
 			if (!removed_files.empty()) {
