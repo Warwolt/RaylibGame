@@ -44,7 +44,19 @@ namespace snapshots {
 
 	struct SnapshotTestCase {
 		std::string name;
-		SnapshotTestResult result;
+		std::vector<SnapshotTestResult> results;
+
+		bool has_result(SnapshotTestResult result) const {
+			return std::find(results.begin(), results.end(), result) != results.end();
+		}
+
+		bool is_failed() const {
+			return has_result(SnapshotTestResult::Failed);
+		}
+
+		bool is_updated() const {
+			return !is_failed() && has_result(SnapshotTestResult::Updated);
+		}
 	};
 
 	struct SnapshotTestSuite {
@@ -71,12 +83,14 @@ namespace snapshots {
 		return REPORT_DIRECTORY / suite_name;
 	}
 
-	std::filesystem::path snapshot_filepath(std::string suite_name, std::string test_name) {
-		return snapshot_directory(suite_name) / (test_name + ".png");
+	std::filesystem::path snapshot_filepath(std::string suite_name, std::string test_name, size_t snapshot_index) {
+		const std::string suffix = snapshot_index > 0 ? std::format("_{}", snapshot_index + 1) : "";
+		return snapshot_directory(suite_name) / (test_name + suffix + ".png");
 	}
 
-	static std::filesystem::path snapshot_diff_filepath(std::string test_suite_name, std::string test_name) {
-		return snapshot_report_directory(test_suite_name) / (test_name + ".png");
+	static std::filesystem::path snapshot_diff_filepath(std::string test_suite_name, std::string test_name, size_t snapshot_index) {
+		const std::string suffix = snapshot_index > 0 ? std::format("_{}", snapshot_index + 1) : "";
+		return snapshot_report_directory(test_suite_name) / (test_name + suffix + ".png");
 	}
 
 	static std::string report_header_html(std::string title) {
@@ -98,7 +112,7 @@ namespace snapshots {
 			if (!suite.tests.empty())
 				list_html += "<ol>";
 			for (const SnapshotTestCase& test : suite.tests) {
-				if (only_failed && test.result != SnapshotTestResult::Failed) {
+				if (only_failed && !test.is_failed()) {
 					continue;
 				}
 				list_html += "<li>";
@@ -119,7 +133,7 @@ namespace snapshots {
 		int num_failed_snapshots = 0;
 		for (const SnapshotTestSuite& suite : g_context.all_suites) {
 			for (const SnapshotTestCase& test : suite.tests) {
-				if (test.result == SnapshotTestResult::Failed) {
+				if (test.is_failed()) {
 					num_failed_snapshots++;
 				} else {
 					num_passed_snapshots++;
@@ -151,11 +165,11 @@ namespace snapshots {
 		int num_failed_snapshots = 0;
 		int num_updated_snapshots = 0;
 		for (const SnapshotTestCase& test : suite.tests) {
-			if (test.result == SnapshotTestResult::Failed) {
+			if (test.is_failed()) {
 				num_failed_snapshots++;
 			} else {
 				num_passed_snapshots++;
-				if (test.result == SnapshotTestResult::Updated) {
+				if (test.is_updated()) {
 					num_updated_snapshots++;
 				}
 			}
@@ -172,7 +186,7 @@ namespace snapshots {
 			html_body += "<h2>Failures</h2>";
 			html_body += "<ol>";
 			for (const SnapshotTestCase& test : suite.tests) {
-				if (test.result == SnapshotTestResult::Failed) {
+				if (test.is_failed()) {
 					html_body += "<li>";
 					html_body += std::format(R"(<a href="#{}">{}</a>)", test.name, test.name);
 					html_body += "</li>";
@@ -186,7 +200,7 @@ namespace snapshots {
 			html_body += "<h2>Updates</h2>";
 			html_body += "<ol>";
 			for (const SnapshotTestCase& test : suite.tests) {
-				if (test.result == SnapshotTestResult::Updated) {
+				if (test.is_updated()) {
 					html_body += "<li>";
 					html_body += std::format(R"(<a href="#{}">{}</a>)", test.name, test.name);
 					html_body += "</li>";
@@ -202,36 +216,40 @@ namespace snapshots {
 			html_body += "<li><a href=#" + test.name + ">" + test.name + "</a></li>";
 		}
 		html_body += "</ol>";
-		for (size_t i = 0; i < suite.tests.size(); i++) {
-			const SnapshotTestCase& test = suite.tests[i];
+		for (size_t test_index = 0; test_index < suite.tests.size(); test_index++) {
+			const SnapshotTestCase& test = suite.tests[test_index];
 			/* Test name */
 			html_body += std::format("<h3 id=\"{}\">", test.name);
-			html_body += test.result == SnapshotTestResult::Failed ? "❌ " : "✅ ";
-			html_body += std::format("{}. ", i + 1);
+			const bool failed = test.is_failed();
+			const bool updated = test.is_updated();
+			html_body += failed ? "❌ " : "✅ ";
+			html_body += std::format("{}. ", test_index + 1);
 			html_body += test.name;
-			if (test.result == SnapshotTestResult::Failed)
+			if (failed)
 				html_body += " (failed)";
-			if (test.result == SnapshotTestResult::Updated)
+			if (updated)
 				html_body += " (updated)";
 			html_body += "</h3>";
 
-			/* Snapshot */
-			html_body += "<div style=\"display: flex; align-items: center\">";
-			std::filesystem::path snapshot_path = "..\\.." / snapshot_filepath(suite.name, test.name);
-			std::filesystem::path diff_path = "..\\.." / snapshot_diff_filepath(suite.name, test.name);
-			switch (test.result) {
-				case SnapshotTestResult::Passed:
-				case SnapshotTestResult::Updated:
-					html_body += std::format("<img src=\"{}\">", snapshot_path.string());
-					break;
+			/* Snapshots */
+			for (size_t snapshot_index = 0; snapshot_index < test.results.size(); snapshot_index++) {
+				html_body += "<div style=\"display: flex; align-items: center\">";
+				std::filesystem::path snapshot_path = "..\\.." / snapshot_filepath(suite.name, test.name, snapshot_index);
+				std::filesystem::path diff_path = "..\\.." / snapshot_diff_filepath(suite.name, test.name, snapshot_index);
+				switch (test.results[snapshot_index]) {
+					case SnapshotTestResult::Passed:
+					case SnapshotTestResult::Updated:
+						html_body += std::format("<img src=\"{}\">", snapshot_path.string());
+						break;
 
-				case SnapshotTestResult::Failed:
-					html_body += std::format("<img src=\"{}\">", snapshot_path.string());
-					html_body += "<p style=\"margin: 1em\">➡️</p>";
-					html_body += std::format("<img src=\"{}\">", diff_path.string());
-					break;
+					case SnapshotTestResult::Failed:
+						html_body += std::format("<img src=\"{}\">", snapshot_path.string());
+						html_body += "<p style=\"margin: 1em\">➡️</p>";
+						html_body += std::format("<img src=\"{}\">", diff_path.string());
+						break;
+				}
+				html_body += "</div>";
 			}
-			html_body += "</div>";
 		}
 
 		return std::format(HTML_TEMPLATE, html_body);
@@ -240,7 +258,7 @@ namespace snapshots {
 	static void report_snapshot(std::string suite_name, std::string test_name, SnapshotTestResult test_result) {
 		SnapshotTestCase test_case = {
 			.name = test_name,
-			.result = test_result,
+			.results = { test_result },
 		};
 		auto it = std::find_if(g_context.all_suites.begin(), g_context.all_suites.end(), [&](const SnapshotTestSuite& suite) {
 			return suite.name == suite_name;
@@ -274,22 +292,22 @@ namespace snapshots {
 		report_snapshot(suite_name, test_name, SnapshotTestResult::Updated);
 	}
 
-	std::optional<Image> try_load_snapshot(std::string suite_name, std::string test_name) {
-		std::filesystem::path path = snapshot_filepath(suite_name, test_name);
+	std::optional<Image> try_load_snapshot(std::string suite_name, std::string test_name, size_t snapshot_index) {
+		std::filesystem::path path = snapshot_filepath(suite_name, test_name, snapshot_index);
 		if (std::filesystem::exists(path)) {
 			return Raylib_LoadImage(path.string().c_str());
 		}
 		return {};
 	}
 
-	void save_snapshot(const Image& snapshot, std::string suite_name, std::string test_name) {
+	void save_snapshot(const Image& snapshot, std::string suite_name, std::string test_name, size_t snapshot_index) {
 		std::filesystem::create_directories(snapshot_directory(suite_name));
-		Raylib_ExportImage(snapshot, snapshot_filepath(suite_name, test_name).string().c_str());
+		Raylib_ExportImage(snapshot, snapshot_filepath(suite_name, test_name, snapshot_index).string().c_str());
 	}
 
-	void save_snapshot_diff(const Image& snapshot, std::string suite_name, std::string test_name) {
+	void save_snapshot_diff(const Image& snapshot, std::string suite_name, std::string test_name, size_t snapshot_index) {
 		std::filesystem::create_directories(snapshot_report_directory(suite_name));
-		Raylib_ExportImage(snapshot, snapshot_diff_filepath(suite_name, test_name).string().c_str());
+		Raylib_ExportImage(snapshot, snapshot_diff_filepath(suite_name, test_name, snapshot_index).string().c_str());
 	}
 
 	Image render_image(Vector2 image_size, std::function<void()> render) {
@@ -326,16 +344,12 @@ namespace snapshots {
 	void generate_snapshot_report() {
 		/* Copy over failed tests */
 		for (const SnapshotTestSuite& suite : g_context.all_suites) {
-			bool has_any_failures = false;
-			bool has_any_updates = false;
-			for (const SnapshotTestCase& test : suite.tests) {
-				if (test.result == SnapshotTestResult::Failed) {
-					has_any_failures = true;
-				}
-				if (test.result == SnapshotTestResult::Updated) {
-					has_any_updates = true;
-				}
-			}
+			const bool has_any_failures = std::any_of(suite.tests.begin(), suite.tests.end(), [](const SnapshotTestCase& test) {
+				return test.is_failed();
+			});
+			const bool has_any_updates = std::any_of(suite.tests.begin(), suite.tests.end(), [](const SnapshotTestCase& test) {
+				return test.is_updated();
+			});
 			if (has_any_failures) {
 				g_context.failed_suites.push_back(suite);
 			} else if (has_any_updates) {
