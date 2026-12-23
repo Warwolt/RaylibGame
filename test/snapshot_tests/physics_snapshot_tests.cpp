@@ -54,8 +54,44 @@ static Image render_segment_rectangle_intersections(LineSegment segment, Rectang
 
 static Image render_rectangles(std::vector<Rectangle> rectangles) {
 	return snapshots::render_image(SCREEN_SIZE, [&]() {
-		for (Rectangle rectangle : rectangles) {
+		for (size_t i = 0; i < rectangles.size(); i++) {
+			// Draw rectangle
+			const Rectangle rectangle = rectangles[i];
 			Raylib_DrawRectangleLinesEx(rectangle, 1.0f, GREEN);
+		}
+	});
+}
+
+static Image render_displaced_rectangles(std::vector<Rectangle> rectangles, std::vector<Vector2> deltas) {
+	return snapshots::render_image(SCREEN_SIZE, [&]() {
+		for (size_t i = 0; i < rectangles.size(); i++) {
+			// Draw rectangle
+			const Rectangle rectangle = rectangles[i];
+			Raylib_DrawRectangleLinesEx(rectangle, 1.0f, GREEN);
+
+			// Draw vector
+			if (i < deltas.size() && deltas[i] != Vector2 { 0, 0 }) {
+				const float arrow_size = 4.0f;
+				const Vector2 direction = Vector2Normalize(deltas[i]);
+				const Vector2 perpendicular = { direction.y, -direction.x };
+				const Vector2 corners[] = {
+					{ rectangle.x, rectangle.y },
+					{ rectangle.x + rectangle.width - 1, rectangle.y },
+					{ rectangle.x, rectangle.y + rectangle.height - 1 },
+					{ rectangle.x + rectangle.width - 1, rectangle.y + rectangle.height - 1 },
+				};
+
+				for (const Vector2& start : corners) {
+					const Vector2 end = start + deltas[i];
+					Raylib_DrawLineV(start, end, YELLOW);
+
+					// render arrow head at end of line
+					const Vector2 base = end - Vector2Scale(direction, arrow_size);
+					const Vector2 left = base + Vector2Scale(perpendicular, arrow_size / 2);
+					const Vector2 right = base - Vector2Scale(perpendicular, arrow_size / 2);
+					Raylib_DrawTriangle(end, left, right, YELLOW);
+				}
+			}
 		}
 	});
 }
@@ -158,14 +194,30 @@ TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_NoDisplacement_NoChangeInP
 	const Rectangle rectangle_a = { .x = 5, .y = 30, .width = 40, .height = 40 };
 	const Rectangle rectangle_b = { .x = 55, .y = 30, .width = 40, .height = 40 };
 	const Vector2 delta_a = { 0, 0 };
-	const Vector2 delta_b = { 0, 0 };
 
-	const auto& [moved_rectangle_a, moved_rectangle_b] = resolve_collision(rectangle_a, delta_a, rectangle_b, delta_b);
-	const Image before_image = render_rectangles({ rectangle_a, rectangle_b });
+	const auto& [moved_rectangle_a, moved_rectangle_b] = resolve_collision(rectangle_a, delta_a, rectangle_b, Vector2 { 0, 0 });
+	const Image before_image = render_displaced_rectangles({ rectangle_a, rectangle_b }, { delta_a });
 	const Image after_image = render_rectangles({ moved_rectangle_a, moved_rectangle_b });
 
 	EXPECT_EQ(rectangle_a, moved_rectangle_a);
 	EXPECT_EQ(rectangle_b, moved_rectangle_b);
+	EXPECT_SNAPSHOT_EQ(before_image);
+	EXPECT_SNAPSHOT_EQ(after_image);
+}
+
+TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_SmallHorizontalDisplacement_MoveWithoutCollision) {
+	const Rectangle rectangle_a = { .x = 5, .y = 30, .width = 40, .height = 40 };
+	const Rectangle rectangle_b = { .x = 55, .y = 30, .width = 40, .height = 40 };
+	const Vector2 delta_a = { 10, 0 };
+
+	const auto& [moved_rectangle_a, moved_rectangle_b] = resolve_collision(rectangle_a, delta_a, rectangle_b, Vector2 { 0, 0 });
+	const Image before_image = render_displaced_rectangles({ rectangle_a, rectangle_b }, { delta_a });
+	const Image after_image = render_rectangles({ moved_rectangle_a, moved_rectangle_b });
+
+	const Rectangle expected_rectangle_a = { .x = 5 + delta_a.x, .y = 30 + delta_a.y, .width = 40, .height = 40 };
+	const Rectangle expected_rectangle_b = { .x = 55, .y = 30, .width = 40, .height = 40 };
+	EXPECT_EQ(moved_rectangle_a, expected_rectangle_a);
+	EXPECT_EQ(moved_rectangle_b, expected_rectangle_b);
 	EXPECT_SNAPSHOT_EQ(before_image);
 	EXPECT_SNAPSHOT_EQ(after_image);
 }
