@@ -233,7 +233,7 @@ namespace snapshots {
 
 			/* Snapshots */
 			for (size_t snapshot_index = 0; snapshot_index < test.results.size(); snapshot_index++) {
-				html_body += "<div style=\"display: flex; align-items: center\">";
+				html_body += "<div style=\"display: flex; align-items: center; margin-bottom: 1em;\">";
 				std::filesystem::path snapshot_path = "..\\.." / snapshot_filepath(suite.name, test.name, snapshot_index);
 				std::filesystem::path diff_path = "..\\.." / snapshot_diff_filepath(suite.name, test.name, snapshot_index);
 				switch (test.results[snapshot_index]) {
@@ -256,24 +256,58 @@ namespace snapshots {
 	}
 
 	static void report_snapshot(std::string suite_name, std::string test_name, SnapshotTestResult test_result) {
-		SnapshotTestCase test_case = {
+		const SnapshotTestCase new_test_case = {
 			.name = test_name,
 			.results = { test_result },
 		};
-		auto it = std::find_if(g_context.all_suites.begin(), g_context.all_suites.end(), [&](const SnapshotTestSuite& suite) {
+
+		/* Find suite */
+		auto suite_it = std::find_if(g_context.all_suites.begin(), g_context.all_suites.end(), [&](const SnapshotTestSuite& suite) {
 			return suite.name == suite_name;
 		});
-		if (it == g_context.all_suites.end()) {
+		if (suite_it == g_context.all_suites.end()) {
+			/* Add suite */
 			g_context.all_suites.push_back(
 				SnapshotTestSuite {
 					.name = suite_name,
 					.path = suite_name + "/index.html",
-					.tests = { test_case },
+					.tests = { new_test_case },
 				}
 			);
 		} else {
-			it->tests.push_back(test_case);
+			/* Find test */
+			auto test_it = std::find_if(suite_it->tests.begin(), suite_it->tests.end(), [&](const SnapshotTestCase& test) {
+				return test.name == test_name;
+			});
+			if (test_it == suite_it->tests.end()) {
+				/* Add test */
+				suite_it->tests.push_back(new_test_case);
+			} else {
+				/* Add result */
+				test_it->results.push_back(test_result);
+			}
 		}
+	}
+
+	size_t current_snapshot_index(std::string suite_name, std::string test_name) {
+		/* Find test suite */
+		auto suite_it = std::find_if(g_context.all_suites.begin(), g_context.all_suites.end(), [&](const SnapshotTestSuite& suite) {
+			return suite.name == suite_name;
+		});
+		if (suite_it == g_context.all_suites.end()) {
+			return 0;
+		}
+
+		/* Find test case */
+		auto test_it = std::find_if(suite_it->tests.begin(), suite_it->tests.end(), [&](const SnapshotTestCase& test) {
+			return test.name == test_name;
+		});
+		if (test_it == suite_it->tests.end()) {
+			return 0;
+		}
+
+		/* Return index */
+		return test_it->results.size();
 	}
 
 	bool should_update_snapshots() {

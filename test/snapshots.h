@@ -12,7 +12,7 @@
 	do {                                                                                                                    \
 		const std::string _suite_name = testing::UnitTest::GetInstance()->current_test_info()->test_suite_name();           \
 		const std::string _test_name = testing::UnitTest::GetInstance()->current_test_info()->name();                       \
-		const size_t _index = 0;                                                                                            \
+		const size_t _index = snapshots::current_snapshot_index(_suite_name, _test_name);                                   \
 		const Image _actual = (image);                                                                                      \
 		if (std::optional<Image> _snapshot = snapshots::try_load_snapshot(_suite_name, _test_name, _index)) {               \
 			if (snapshots::image_pixels(_actual) == snapshots::image_pixels(_snapshot.value())) {                           \
@@ -42,6 +42,7 @@ namespace snapshots {
 
 	std::filesystem::path snapshot_directory(std::string test_suite_name);
 	std::filesystem::path snapshot_filepath(std::string test_suite_name, std::string test_name, size_t snapshot_index);
+	size_t current_snapshot_index(std::string test_suite_name, std::string test_name);
 	bool should_update_snapshots();
 
 	void report_passed_snapshot(std::string test_suite_name, std::string test_name);

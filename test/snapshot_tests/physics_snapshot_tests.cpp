@@ -160,13 +160,14 @@ TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_NoDisplacement_NoChangeInP
 	const Vector2 delta_a = { 0, 0 };
 	const Vector2 delta_b = { 0, 0 };
 
-	// FIXME: would be cool to have a before and after image. need to support multiple snapshots per test in snapshots.cpp!
 	const auto& [moved_rectangle_a, moved_rectangle_b] = resolve_collision(rectangle_a, delta_a, rectangle_b, delta_b);
-	const Image image = render_rectangles({ moved_rectangle_a, moved_rectangle_b });
+	const Image before_image = render_rectangles({ rectangle_a, rectangle_b });
+	const Image after_image = render_rectangles({ moved_rectangle_a, moved_rectangle_b });
 
 	EXPECT_EQ(rectangle_a, moved_rectangle_a);
 	EXPECT_EQ(rectangle_b, moved_rectangle_b);
-	EXPECT_SNAPSHOT_EQ(image);
+	EXPECT_SNAPSHOT_EQ(before_image);
+	EXPECT_SNAPSHOT_EQ(after_image);
 }
 
 #pragma endregion
