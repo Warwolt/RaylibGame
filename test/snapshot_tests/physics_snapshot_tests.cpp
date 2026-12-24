@@ -72,18 +72,22 @@ static Image render_displaced_rectangles(std::vector<Rectangle> rectangles, std:
 			// Draw displacement vector
 			if (i < deltas.size() && deltas[i] != Vector2 { 0, 0 }) {
 				// Line
+				const Vector2 delta = deltas[i];
 				const Vector2 start = { rectangle.x + rectangle.width / 2, rectangle.y + rectangle.height / 2 };
-				const Vector2 end = start + deltas[i];
+				const Vector2 end = start + delta;
 				Raylib_DrawLineV(start, end, YELLOW);
 
 				// Arrow head
 				const float arrow_size = 6.0f;
-				const Vector2 direction = Vector2Normalize(deltas[i]);
+				const Vector2 direction = Vector2Normalize(delta);
 				const Vector2 perpendicular = { direction.y, -direction.x };
 				const Vector2 base = end - Vector2Scale(direction, arrow_size);
 				const Vector2 left = base + Vector2Scale(perpendicular, arrow_size / 2);
 				const Vector2 right = base - Vector2Scale(perpendicular, arrow_size / 2);
 				Raylib_DrawTriangle(end, left, right, YELLOW);
+
+				// Displaced rectangle
+				Raylib_DrawRectangleLinesEx(rectangle + delta, 1.0f, YELLOW);
 			}
 		}
 	});
@@ -197,10 +201,10 @@ TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_NoDisplacement_NoChangeInP
 	EXPECT_SNAPSHOT_EQ(after_image);
 }
 
-TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_SmallHorizontalDisplacement_MoveWithoutCollision) {
+TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_HorizontalDisplacementWithoutCollision_MoveFullAmount) {
 	const Rectangle rectangle_a = { .x = 20, .y = 75, .width = 50, .height = 50 };
 	const Rectangle rectangle_b = { .x = 130, .y = 75, .width = 50, .height = 50 };
-	const Vector2 delta_a = { 50, 0 };
+	const Vector2 delta_a = { 55, 0 };
 
 	const auto& [moved_rectangle_a, moved_rectangle_b] = resolve_collision(rectangle_a, delta_a, rectangle_b, Vector2 { 0, 0 });
 	const Image before_image = render_displaced_rectangles({ rectangle_a, rectangle_b }, { delta_a });
