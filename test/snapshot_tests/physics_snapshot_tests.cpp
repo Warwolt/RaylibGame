@@ -71,12 +71,14 @@ static Image render_rectangles(std::vector<Rectangle> rectangles) {
 
 static Image render_displaced_rectangles(std::vector<Rectangle> rectangles, std::vector<Vector2> deltas) {
 	return snapshots::render_image(SCREEN_SIZE, [&]() {
-		for (size_t i = 0; i < rectangles.size(); i++) {
-			// Draw rectangle
-			const Rectangle rectangle = rectangles[i];
+		/* Render rectangles */
+		for (Rectangle rectangle : rectangles) {
 			Raylib_DrawRectangleLinesEx(rectangle, 1.0f, GREEN);
+		}
 
-			// Draw displacement vector
+		/* Render displacement vectors */
+		for (size_t i = 0; i < rectangles.size(); i++) {
+			const Rectangle rectangle = rectangles[i];
 			if (i < deltas.size() && deltas[i] != Vector2 { 0, 0 }) {
 				// Line
 				const Vector2 delta = deltas[i];
@@ -208,7 +210,7 @@ TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_NoDisplacement_NoChangeInP
 	EXPECT_SNAPSHOT_EQ(after_image);
 }
 
-TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_HorizontalDisplacementWithoutCollision_MoveFullAmount) {
+TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_MoveRightWithoutCollision_MoveFullAmount) {
 	const Rectangle rectangle_a = { .x = 20, .y = 75, .width = 50, .height = 50 };
 	const Rectangle rectangle_b = { .x = 130, .y = 75, .width = 50, .height = 50 };
 	const Vector2 delta = { 55, 0 };
@@ -223,7 +225,7 @@ TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_HorizontalDisplacementWith
 	EXPECT_SNAPSHOT_EQ(after_image);
 }
 
-TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_HorizontalDisplacementWithCollision_StopBeforeCollision) {
+TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_MoveRightWithCollision_StopBeforeCollision) {
 	const Rectangle rectangle_a = { .x = 20, .y = 75, .width = 50, .height = 50 };
 	const Rectangle rectangle_b = { .x = 130, .y = 75, .width = 50, .height = 50 };
 	const Vector2 delta = { 80, 0 };
