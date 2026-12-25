@@ -7,6 +7,13 @@
 #include <raylib.h>
 #include <raymath.h>
 
+#include <ostream>
+
+static void PrintTo(const Rectangle& rectangle, std::ostream* os) {
+	*os << "Rectangle { x = " << rectangle.x << ", y = " << rectangle.y << ", width = " << rectangle.width
+		<< ", height = " << rectangle.height << " }";
+}
+
 constexpr int SCREEN_WIDTH = 200;
 constexpr int SCREEN_HEIGHT = 200;
 constexpr Vector2 SCREEN_SIZE = { SCREEN_WIDTH, SCREEN_HEIGHT };
@@ -211,6 +218,23 @@ TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_HorizontalDisplacementWith
 	const Image after_image = render_rectangles({ moved_rectangle_a, moved_rectangle_b });
 
 	const Rectangle expected_rectangle_a = { .x = 20 + delta_a.x, .y = 75 + delta_a.y, .width = 50, .height = 50 };
+	const Rectangle expected_rectangle_b = { .x = 130, .y = 75, .width = 50, .height = 50 };
+	EXPECT_EQ(moved_rectangle_a, expected_rectangle_a);
+	EXPECT_EQ(moved_rectangle_b, expected_rectangle_b);
+	EXPECT_SNAPSHOT_EQ(before_image);
+	EXPECT_SNAPSHOT_EQ(after_image);
+}
+
+TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_HorizontalDisplacementWithCollision_StopBeforeCollision) {
+	const Rectangle rectangle_a = { .x = 20, .y = 75, .width = 50, .height = 50 };
+	const Rectangle rectangle_b = { .x = 130, .y = 75, .width = 50, .height = 50 };
+	const Vector2 delta_a = { 80, 0 };
+
+	const auto& [moved_rectangle_a, moved_rectangle_b] = resolve_collision(rectangle_a, delta_a, rectangle_b, Vector2 { 0, 0 });
+	const Image before_image = render_displaced_rectangles({ rectangle_a, rectangle_b }, { delta_a });
+	const Image after_image = render_rectangles({ moved_rectangle_a, moved_rectangle_b });
+
+	const Rectangle expected_rectangle_a = { .x = 79, .y = 75, .width = 50, .height = 50 };
 	const Rectangle expected_rectangle_b = { .x = 130, .y = 75, .width = 50, .height = 50 };
 	EXPECT_EQ(moved_rectangle_a, expected_rectangle_a);
 	EXPECT_EQ(moved_rectangle_b, expected_rectangle_b);

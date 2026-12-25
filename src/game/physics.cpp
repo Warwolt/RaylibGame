@@ -2,15 +2,31 @@
 
 #include <raymath.h>
 
+static Vector2 rect_top_left(Rectangle rect) {
+	return { rect.x, rect.y };
+}
+
+static Vector2 rect_top_right(Rectangle rect) {
+	return { rect.x + rect.width, rect.y };
+}
+
+static Vector2 rect_bottom_left(Rectangle rect) {
+	return { rect.x, rect.y + rect.height };
+}
+
+static Vector2 rect_bottom_right(Rectangle rect) {
+	return { rect.x + rect.width, rect.y + rect.height };
+}
+
 static Vector2 Vector2Orthogonal(Vector2 v) {
 	return Vector2 { -v.y, v.x };
 }
 
 std::vector<LineSegment> rectangle_line_segments(Rectangle rect) {
-	const Vector2 top_left = { rect.x, rect.y };
-	const Vector2 top_right = { rect.x + rect.width, rect.y };
-	const Vector2 bottom_left = { rect.x, rect.y + rect.height };
-	const Vector2 bottom_right = { rect.x + rect.width, rect.y + rect.height };
+	const Vector2 top_left = rect_top_left(rect);
+	const Vector2 top_right = rect_top_right(rect);
+	const Vector2 bottom_left = rect_bottom_left(rect);
+	const Vector2 bottom_right = rect_bottom_right(rect);
 	return {
 		LineSegment { top_left, top_right }, // top
 		LineSegment { top_left, bottom_left }, // left
@@ -58,5 +74,26 @@ std::vector<Vector2> segment_rectangle_intersections(LineSegment segment, Rectan
 }
 
 std::pair<Rectangle, Rectangle> resolve_collision(Rectangle rect1, Vector2 delta1, Rectangle rect2, Vector2 delta2) {
-	return std::make_pair(rect1 + delta1, rect2);
+	const Vector2 rect1_top_left = rect_top_left(rect1);
+	const Vector2 rect1_top_righ = rect_top_right(rect1);
+	const Vector2 rect1_bottom_left = rect_bottom_left(rect1);
+	const Vector2 rect1_bottom_right = rect_bottom_right(rect1);
+	const std::vector<LineSegment> rect1_corner_extrusions = {
+		{ .start = rect1_top_left, .end = rect1_top_left + delta1 },
+		{ .start = rect1_top_righ, .end = rect1_top_righ + delta1 },
+		{ .start = rect1_bottom_left, .end = rect1_bottom_left + delta1 },
+		{ .start = rect1_bottom_right, .end = rect1_bottom_right + delta1 },
+	};
+	Vector2 collided_delta1 = delta1;
+	for (LineSegment rect1_corner_extrusion : rect1_corner_extrusions) {
+		std::vector<Vector2> intersections = segment_rectangle_intersections(rect1_corner_extrusion, rect2);
+		for (Vector2 intersection : intersections) {
+			const Vector2 delta = intersection - rect1_corner_extrusion.start;
+			if (Vector2LengthSqr(delta) < Vector2LengthSqr(collided_delta1)) {
+				collided_delta1 = delta;
+			}
+		}
+	}
+
+	return std::make_pair(rect1 + collided_delta1, rect2);
 }
