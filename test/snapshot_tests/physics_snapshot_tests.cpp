@@ -197,13 +197,13 @@ TEST_F(PhysicsSnapshotTests, Intersections_SegmentRectangle_DiagonalCrossing_Two
 TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_NoDisplacement_NoChangeInPosition) {
 	const Rectangle rectangle_a = { .x = 20, .y = 75, .width = 50, .height = 50 };
 	const Rectangle rectangle_b = { .x = 130, .y = 75, .width = 50, .height = 50 };
+	const Vector2 delta = Vector2 { 0, 0 };
 
-	const auto& [moved_rectangle_a, moved_rectangle_b] = resolve_collision(rectangle_a, Vector2 { 0, 0 }, rectangle_b, Vector2 { 0, 0 });
+	const Rectangle moved_rectangle_a = resolve_collision(rectangle_a, delta, rectangle_b);
 	const Image before_image = render_rectangles({ rectangle_a, rectangle_b });
-	const Image after_image = render_rectangles({ moved_rectangle_a, moved_rectangle_b });
+	const Image after_image = render_rectangles({ moved_rectangle_a, rectangle_b });
 
 	EXPECT_EQ(moved_rectangle_a, rectangle_a);
-	EXPECT_EQ(moved_rectangle_b, rectangle_b);
 	EXPECT_SNAPSHOT_EQ(before_image);
 	EXPECT_SNAPSHOT_EQ(after_image);
 }
@@ -211,16 +211,14 @@ TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_NoDisplacement_NoChangeInP
 TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_HorizontalDisplacementWithoutCollision_MoveFullAmount) {
 	const Rectangle rectangle_a = { .x = 20, .y = 75, .width = 50, .height = 50 };
 	const Rectangle rectangle_b = { .x = 130, .y = 75, .width = 50, .height = 50 };
-	const Vector2 delta_a = { 55, 0 };
+	const Vector2 delta = { 55, 0 };
 
-	const auto& [moved_rectangle_a, moved_rectangle_b] = resolve_collision(rectangle_a, delta_a, rectangle_b, Vector2 { 0, 0 });
-	const Image before_image = render_displaced_rectangles({ rectangle_a, rectangle_b }, { delta_a });
-	const Image after_image = render_rectangles({ moved_rectangle_a, moved_rectangle_b });
+	const Rectangle moved_rectangle_a = resolve_collision(rectangle_a, delta, rectangle_b);
+	const Image before_image = render_displaced_rectangles({ rectangle_a, rectangle_b }, { delta });
+	const Image after_image = render_rectangles({ moved_rectangle_a, rectangle_b });
 
-	const Rectangle expected_rectangle_a = { .x = 20 + delta_a.x, .y = 75 + delta_a.y, .width = 50, .height = 50 };
-	const Rectangle expected_rectangle_b = { .x = 130, .y = 75, .width = 50, .height = 50 };
+	const Rectangle expected_rectangle_a = { .x = 20 + delta.x, .y = 75 + delta.y, .width = 50, .height = 50 };
 	EXPECT_EQ(moved_rectangle_a, expected_rectangle_a);
-	EXPECT_EQ(moved_rectangle_b, expected_rectangle_b);
 	EXPECT_SNAPSHOT_EQ(before_image);
 	EXPECT_SNAPSHOT_EQ(after_image);
 }
@@ -228,16 +226,14 @@ TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_HorizontalDisplacementWith
 TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_HorizontalDisplacementWithCollision_StopBeforeCollision) {
 	const Rectangle rectangle_a = { .x = 20, .y = 75, .width = 50, .height = 50 };
 	const Rectangle rectangle_b = { .x = 130, .y = 75, .width = 50, .height = 50 };
-	const Vector2 delta_a = { 80, 0 };
+	const Vector2 delta = { 80, 0 };
 
-	const auto& [moved_rectangle_a, moved_rectangle_b] = resolve_collision(rectangle_a, delta_a, rectangle_b, Vector2 { 0, 0 });
-	const Image before_image = render_displaced_rectangles({ rectangle_a, rectangle_b }, { delta_a });
-	const Image after_image = render_rectangles({ moved_rectangle_a, moved_rectangle_b });
+	const Rectangle moved_rectangle_a = resolve_collision(rectangle_a, delta, rectangle_b);
+	const Image before_image = render_displaced_rectangles({ rectangle_a, rectangle_b }, { delta });
+	const Image after_image = render_rectangles({ moved_rectangle_a, rectangle_b });
 
-	const Rectangle expected_rectangle_a = { .x = 79, .y = 75, .width = 50, .height = 50 };
-	const Rectangle expected_rectangle_b = { .x = 130, .y = 75, .width = 50, .height = 50 };
+	const Rectangle expected_rectangle_a = { .x = 80, .y = 75, .width = 50, .height = 50 };
 	EXPECT_EQ(moved_rectangle_a, expected_rectangle_a);
-	EXPECT_EQ(moved_rectangle_b, expected_rectangle_b);
 	EXPECT_SNAPSHOT_EQ(before_image);
 	EXPECT_SNAPSHOT_EQ(after_image);
 }

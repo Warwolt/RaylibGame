@@ -73,27 +73,30 @@ std::vector<Vector2> segment_rectangle_intersections(LineSegment segment, Rectan
 	return intersections;
 }
 
-std::pair<Rectangle, Rectangle> resolve_collision(Rectangle rect1, Vector2 delta1, Rectangle rect2, Vector2 delta2) {
-	const Vector2 rect1_top_left = rect_top_left(rect1);
-	const Vector2 rect1_top_righ = rect_top_right(rect1);
-	const Vector2 rect1_bottom_left = rect_bottom_left(rect1);
-	const Vector2 rect1_bottom_right = rect_bottom_right(rect1);
-	const std::vector<LineSegment> rect1_corner_extrusions = {
-		{ .start = rect1_top_left, .end = rect1_top_left + delta1 },
-		{ .start = rect1_top_righ, .end = rect1_top_righ + delta1 },
-		{ .start = rect1_bottom_left, .end = rect1_bottom_left + delta1 },
-		{ .start = rect1_bottom_right, .end = rect1_bottom_right + delta1 },
+Rectangle resolve_collision(Rectangle rect1, Vector2 delta, Rectangle rect2) {
+	/* Extrude each corner using the delta */
+	const Vector2 top_left = rect_top_left(rect1);
+	const Vector2 top_right = rect_top_right(rect1);
+	const Vector2 bottom_left = rect_bottom_left(rect1);
+	const Vector2 bottom_right = rect_bottom_right(rect1);
+	const std::vector<LineSegment> corner_extrusions = {
+		{ .start = top_left, .end = top_left + delta },
+		{ .start = top_right, .end = top_right + delta },
+		{ .start = bottom_left, .end = bottom_left + delta },
+		{ .start = bottom_right, .end = bottom_right + delta },
 	};
-	Vector2 collided_delta1 = delta1;
-	for (LineSegment rect1_corner_extrusion : rect1_corner_extrusions) {
-		std::vector<Vector2> intersections = segment_rectangle_intersections(rect1_corner_extrusion, rect2);
+
+	/* Find the shortest delta that doesn't cause rect1 to overlap rect2 */
+	Vector2 collided_delta = delta;
+	for (LineSegment corner_extrusion : corner_extrusions) {
+		std::vector<Vector2> intersections = segment_rectangle_intersections(corner_extrusion, rect2);
 		for (Vector2 intersection : intersections) {
-			const Vector2 delta = intersection - rect1_corner_extrusion.start;
-			if (Vector2LengthSqr(delta) < Vector2LengthSqr(collided_delta1)) {
-				collided_delta1 = delta;
+			const Vector2 delta = intersection - corner_extrusion.start;
+			if (Vector2LengthSqr(delta) < Vector2LengthSqr(collided_delta)) {
+				collided_delta = delta;
 			}
 		}
 	}
 
-	return std::make_pair(rect1 + collided_delta1, rect2);
+	return rect1 + collided_delta;
 }
