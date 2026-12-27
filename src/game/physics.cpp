@@ -2,37 +2,8 @@
 
 #include <raymath.h>
 
-static Vector2 rect_top_left(Rectangle rect) {
-	return { rect.x, rect.y };
-}
-
-static Vector2 rect_top_right(Rectangle rect) {
-	return { rect.x + rect.width, rect.y };
-}
-
-static Vector2 rect_bottom_left(Rectangle rect) {
-	return { rect.x, rect.y + rect.height };
-}
-
-static Vector2 rect_bottom_right(Rectangle rect) {
-	return { rect.x + rect.width, rect.y + rect.height };
-}
-
 static Vector2 Vector2Orthogonal(Vector2 v) {
 	return Vector2 { -v.y, v.x };
-}
-
-std::vector<LineSegment> rectangle_line_segments(Rectangle rect) {
-	const Vector2 top_left = rect_top_left(rect);
-	const Vector2 top_right = rect_top_right(rect);
-	const Vector2 bottom_left = rect_bottom_left(rect);
-	const Vector2 bottom_right = rect_bottom_right(rect);
-	return {
-		LineSegment { top_left, top_right }, // top
-		LineSegment { top_left, bottom_left }, // left
-		LineSegment { bottom_left, bottom_right }, // bottom
-		LineSegment { top_right, bottom_right }, // right
-	};
 }
 
 std::optional<Vector2> segment_segment_intersection(LineSegment a, LineSegment b) {
@@ -63,40 +34,66 @@ std::optional<Vector2> segment_segment_intersection(LineSegment a, LineSegment b
 	return a.start + t * delta_a;
 }
 
-std::vector<Vector2> segment_rectangle_intersections(LineSegment segment, Rectangle rectangle) {
+std::vector<Vector2> segment_rectangle_intersections(LineSegment segment, Rectangle rect) {
 	std::vector<Vector2> intersections;
-	for (LineSegment rect_side : rectangle_line_segments(rectangle)) {
-		if (std::optional<Vector2> intersection = segment_segment_intersection(segment, rect_side)) {
+
+	const Vector2 top_left = { rect.x, rect.y };
+	const Vector2 top_right = { rect.x + rect.width, rect.y };
+	const Vector2 bottom_left = { rect.x, rect.y + rect.height };
+	const Vector2 bottom_right = { rect.x + rect.width, rect.y + rect.height };
+
+	const LineSegment top = { top_left, top_right };
+	const LineSegment left = { top_left, bottom_left };
+	const LineSegment bottom = { bottom_left, bottom_right };
+	const LineSegment right = { top_right, bottom_right };
+
+	const std::optional<Vector2> maybe_intersections[] = {
+		segment_segment_intersection(segment, top),
+		segment_segment_intersection(segment, left),
+		segment_segment_intersection(segment, bottom),
+		segment_segment_intersection(segment, right),
+	};
+
+	for (std::optional<Vector2> intersection : maybe_intersections) {
+		if (intersection.has_value()) {
 			intersections.push_back(intersection.value());
 		}
 	}
+
 	return intersections;
 }
 
 Rectangle resolve_collision(Rectangle rect1, Vector2 delta, Rectangle rect2) {
-	/* Extrude each corner using the delta */
-	const Vector2 top_left = rect_top_left(rect1);
-	const Vector2 top_right = rect_top_right(rect1);
-	const Vector2 bottom_left = rect_bottom_left(rect1);
-	const Vector2 bottom_right = rect_bottom_right(rect1);
-	const std::vector<LineSegment> corner_extrusions = {
-		{ .start = top_left, .end = top_left + delta },
-		{ .start = top_right, .end = top_right + delta },
-		{ .start = bottom_left, .end = bottom_left + delta },
-		{ .start = bottom_right, .end = bottom_right + delta },
+	/* Compute collisions */
+	const Vector2 rect1_center = {
+		.x = rect1.x + rect1.width / 2,
+		.y = rect1.y + rect1.height / 2,
 	};
+	const Rectangle rect1_rect2_minkowski_sum = {
+		.x = rect2.x - rect1.width / 2,
+		.y = rect2.y - rect1.height / 2,
+		.width = rect2.width + rect1.width,
+		.height = rect2.height + rect1.height,
+	};
+	const LineSegment delta_segment = { rect1_center, rect1_center + delta };
+	const std::vector<Vector2> collisions = segment_rectangle_intersections(delta_segment, rect1_rect2_minkowski_sum);
 
-	/* Find the shortest delta that doesn't cause rect1 to overlap rect2 */
-	Vector2 collided_delta = delta;
-	for (LineSegment corner_extrusion : corner_extrusions) {
-		std::vector<Vector2> intersections = segment_rectangle_intersections(corner_extrusion, rect2);
-		for (Vector2 intersection : intersections) {
-			const Vector2 delta = intersection - corner_extrusion.start;
-			if (Vector2LengthSqr(delta) < Vector2LengthSqr(collided_delta)) {
-				collided_delta = delta;
-			}
+	/* Find closes collision */
+	std::optional<Vector2> closest_collision;
+	float closest_squared_distance = 0.0f;
+	for (Vector2 collision : collisions) {
+		const float squared_distance = Vector2DistanceSqr(rect1_center, collision);
+		if (!closest_collision.has_value() || squared_distance < closest_squared_distance) {
+			closest_squared_distance = squared_distance;
+			closest_collision = collision;
 		}
 	}
 
-	return rect1 + collided_delta;
+	/* Return rectangle shifted by shortest collision free delta */
+	Vector2 collision_free_delta = delta;
+	if (closest_collision.has_value()) {
+		collision_free_delta = closest_collision.value() - rect1_center;
+	}
+
+	return rect1 + collision_free_delta;
 }

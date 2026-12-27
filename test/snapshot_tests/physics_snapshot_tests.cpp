@@ -240,4 +240,19 @@ TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_MoveRightWithCollision_Sto
 	EXPECT_SNAPSHOT_EQ(after_image);
 }
 
+TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_SideBySide_MoveLeft_MoveFullAmount) {
+	const Rectangle rectangle_a = { .x = 80, .y = 75, .width = 50, .height = 50 };
+	const Rectangle rectangle_b = { .x = 130, .y = 75, .width = 50, .height = 50 };
+	const Vector2 delta { -55, 0 };
+
+	const Rectangle moved_rectangle_a = resolve_collision(rectangle_a, delta, rectangle_b);
+	const Image before_image = render_displaced_rectangles({ rectangle_a, rectangle_b }, { delta });
+	const Image after_image = render_rectangles({ moved_rectangle_a, rectangle_b });
+
+	const Rectangle expected_rectangle_a = { .x = 80 + delta.x, .y = 75 + delta.y, .width = 50, .height = 50 };
+	EXPECT_EQ(moved_rectangle_a, expected_rectangle_a);
+	EXPECT_SNAPSHOT_EQ(before_image);
+	EXPECT_SNAPSHOT_EQ(after_image);
+}
+
 #pragma endregion
