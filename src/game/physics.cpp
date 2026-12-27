@@ -83,9 +83,12 @@ Rectangle resolve_collision(Rectangle rect1, Vector2 delta, Rectangle rect2) {
 	float closest_squared_distance = 0.0f;
 	for (Vector2 collision : collisions) {
 		const float squared_distance = Vector2DistanceSqr(rect1_center, collision);
-		if (!closest_collision.has_value() || squared_distance < closest_squared_distance) {
-			closest_squared_distance = squared_distance;
-			closest_collision = collision;
+		const bool is_collision_not_just_contact = squared_distance > 0;
+		if (is_collision_not_just_contact) {
+			if (!closest_collision.has_value() || squared_distance < closest_squared_distance) {
+				closest_squared_distance = squared_distance;
+				closest_collision = collision;
+			}
 		}
 	}
 

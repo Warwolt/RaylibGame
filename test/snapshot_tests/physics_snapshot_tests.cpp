@@ -240,7 +240,7 @@ TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_MoveRightWithCollision_Sto
 	EXPECT_SNAPSHOT_EQ(after_image);
 }
 
-TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_SideBySide_MoveLeft_MoveFullAmount) {
+TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_SidesInContact_MoveLeft_MoveFullAmount) {
 	const Rectangle rectangle_a = { .x = 80, .y = 75, .width = 50, .height = 50 };
 	const Rectangle rectangle_b = { .x = 130, .y = 75, .width = 50, .height = 50 };
 	const Vector2 delta { -55, 0 };
