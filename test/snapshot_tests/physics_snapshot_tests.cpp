@@ -210,7 +210,7 @@ TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_NoDisplacement_NoChangeInP
 	EXPECT_SNAPSHOT_EQ(after_image);
 }
 
-TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_MoveRightWithoutCollision_MoveFullAmount) {
+TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_MoveRight_WithoutCollision_MoveFullAmount) {
 	const Rectangle rectangle_a = { .x = 20, .y = 75, .width = 50, .height = 50 };
 	const Rectangle rectangle_b = { .x = 130, .y = 75, .width = 50, .height = 50 };
 	const Vector2 delta = { 55, 0 };
@@ -225,7 +225,22 @@ TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_MoveRightWithoutCollision_
 	EXPECT_SNAPSHOT_EQ(after_image);
 }
 
-TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_MoveRightWithCollision_StopBeforeCollision) {
+TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_MoveLeft_WithoutCollision_MoveFullAmount) {
+	const Rectangle rectangle_a = { .x = 20, .y = 75, .width = 50, .height = 50 };
+	const Rectangle rectangle_b = { .x = 130, .y = 75, .width = 50, .height = 50 };
+	const Vector2 delta = { -55, 0 };
+
+	const Rectangle moved_rectangle_b = resolve_collision(rectangle_b, delta, rectangle_a);
+	const Image before_image = render_displaced_rectangles({ rectangle_b, rectangle_a }, { delta });
+	const Image after_image = render_rectangles({ rectangle_a, moved_rectangle_b });
+
+	const Rectangle expected_rectangle_b = { .x = 130 + delta.x, .y = 75 + delta.y, .width = 50, .height = 50 };
+	EXPECT_EQ(moved_rectangle_b, expected_rectangle_b);
+	EXPECT_SNAPSHOT_EQ(before_image);
+	EXPECT_SNAPSHOT_EQ(after_image);
+}
+
+TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_MoveRight_WithCollision_StopBeforeCollision) {
 	const Rectangle rectangle_a = { .x = 20, .y = 75, .width = 50, .height = 50 };
 	const Rectangle rectangle_b = { .x = 130, .y = 75, .width = 50, .height = 50 };
 	const Vector2 delta = { 80, 0 };
@@ -236,6 +251,21 @@ TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_MoveRightWithCollision_Sto
 
 	const Rectangle expected_rectangle_a = { .x = 80, .y = 75, .width = 50, .height = 50 };
 	EXPECT_EQ(moved_rectangle_a, expected_rectangle_a);
+	EXPECT_SNAPSHOT_EQ(before_image);
+	EXPECT_SNAPSHOT_EQ(after_image);
+}
+
+TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_MoveLeft_WithCollision_StopBeforeCollision) {
+	const Rectangle rectangle_a = { .x = 20, .y = 75, .width = 50, .height = 50 };
+	const Rectangle rectangle_b = { .x = 130, .y = 75, .width = 50, .height = 50 };
+	const Vector2 delta = { -80, 0 };
+
+	const Rectangle moved_rectangle_b = resolve_collision(rectangle_b, delta, rectangle_a);
+	const Image before_image = render_displaced_rectangles({ rectangle_b, rectangle_a }, { delta });
+	const Image after_image = render_rectangles({ rectangle_a, moved_rectangle_b });
+
+	const Rectangle expected_rectangle_b = { .x = 70, .y = 75, .width = 50, .height = 50 };
+	EXPECT_EQ(moved_rectangle_b, expected_rectangle_b);
 	EXPECT_SNAPSHOT_EQ(before_image);
 	EXPECT_SNAPSHOT_EQ(after_image);
 }
