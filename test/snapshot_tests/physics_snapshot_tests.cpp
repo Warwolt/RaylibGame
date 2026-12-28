@@ -390,4 +390,18 @@ TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_SidesInContact_MoveAway_Mo
 	EXPECT_SNAPSHOT_EQ(after_image);
 }
 
+TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_SidesInContact_MoveInwards_DoesNotMove_Left) {
+	const Rectangle rectangle_a = { .x = 80, .y = 75, .width = 50, .height = 50 };
+	const Rectangle rectangle_b = { .x = 130, .y = 75, .width = 50, .height = 50 };
+	const Vector2 delta = { 30, 0 };
+
+	const Rectangle moved_rectangle_a = rectangle_a + clamp_delta_to_obstacle(rectangle_a, delta, rectangle_b);
+	const Image before_image = render_displaced_rectangles({ rectangle_a, rectangle_b }, { delta });
+	const Image after_image = render_rectangles({ moved_rectangle_a, rectangle_b });
+
+	EXPECT_EQ(moved_rectangle_a, rectangle_a);
+	EXPECT_SNAPSHOT_EQ(before_image);
+	EXPECT_SNAPSHOT_EQ(after_image);
+}
+
 #pragma endregion

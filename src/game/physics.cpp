@@ -69,6 +69,11 @@ Vector2 clamp_delta_to_obstacle(Rectangle source, Vector2 delta, Rectangle obsta
 		.x = source.x + source.width / 2,
 		.y = source.y + source.height / 2,
 	};
+	const Vector2 obstacle_center = {
+		.x = obstacle.x + obstacle.width / 2,
+		.y = obstacle.y + obstacle.height / 2,
+
+	};
 	const Rectangle obstacle_source_minkowski_sum = {
 		.x = obstacle.x - source.width / 2,
 		.y = obstacle.y - source.height / 2,
@@ -79,14 +84,17 @@ Vector2 clamp_delta_to_obstacle(Rectangle source, Vector2 delta, Rectangle obsta
 	const std::vector<Vector2> collisions = segment_rectangle_intersections(delta_segment, obstacle_source_minkowski_sum);
 
 	/* Find closes collision */
+	const float distance_before_sqr = Vector2DistanceSqr(source_center, obstacle_center);
+	const float distance_after_sqr = Vector2DistanceSqr(source_center + delta, obstacle_center);
+	const bool is_moving_towards_obstacle = distance_before_sqr > distance_after_sqr;
 	std::optional<Vector2> closest_collision;
-	float closest_squared_distance = 0.0f;
+	float closest_collision_distance_sqr = 0.0f;
 	for (Vector2 collision : collisions) {
-		const float squared_distance = Vector2DistanceSqr(source_center, collision);
-		const bool is_collision_not_just_contact = squared_distance > 0;
-		if (is_collision_not_just_contact) {
-			if (!closest_collision.has_value() || squared_distance < closest_squared_distance) {
-				closest_squared_distance = squared_distance;
+		const float collision_distance_sqr = Vector2DistanceSqr(source_center, collision);
+		const bool not_in_contact = collision_distance_sqr > 0;
+		if (not_in_contact || is_moving_towards_obstacle) {
+			if (!closest_collision.has_value() || collision_distance_sqr < closest_collision_distance_sqr) {
+				closest_collision_distance_sqr = collision_distance_sqr;
 				closest_collision = collision;
 			}
 		}
