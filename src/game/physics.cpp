@@ -63,7 +63,7 @@ std::vector<Vector2> segment_rectangle_intersections(LineSegment segment, Rectan
 	return intersections;
 }
 
-Vector2 clamp_delta_to_obstacle(Rectangle source, Vector2 delta, Rectangle obstacle) {
+CollisionInfo collide_with_obstacle(Rectangle source, Vector2 delta, Rectangle obstacle) {
 	/* Compute collisions */
 	const Vector2 source_center = {
 		.x = source.x + source.width / 2,
@@ -92,7 +92,9 @@ Vector2 clamp_delta_to_obstacle(Rectangle source, Vector2 delta, Rectangle obsta
 	for (Vector2 collision : collisions) {
 		const float collision_distance_sqr = Vector2DistanceSqr(source_center, collision);
 		const bool not_in_contact = collision_distance_sqr > 0;
-		if (not_in_contact || is_moving_towards_obstacle) {
+		const bool should_collide = not_in_contact || is_moving_towards_obstacle; // if in contact, only allow moving away 
+		if (should_collide) {
+			/* Compute closest collision */
 			if (!closest_collision.has_value() || collision_distance_sqr < closest_collision_distance_sqr) {
 				closest_collision_distance_sqr = collision_distance_sqr;
 				closest_collision = collision;
@@ -106,5 +108,7 @@ Vector2 clamp_delta_to_obstacle(Rectangle source, Vector2 delta, Rectangle obsta
 		clamped_delta = closest_collision.value() - source_center;
 	}
 
-	return clamped_delta;
+	return CollisionInfo {
+		.delta = clamped_delta,
+	};
 }

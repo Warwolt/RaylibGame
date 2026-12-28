@@ -144,25 +144,26 @@ void DebugScene::update(Game* game) {
 				}
 			} else {
 				/* Move and collide grabbed entity */
-				if (PhysicsBody* grabbed_body = try_get_component_ptr(&m_bodies, m_mouse_grab->entity_id)) {
-					const Vector2 start_position = m_mouse_grab->global_position - m_mouse_grab->relative_position;
-					const Rectangle source = grabbed_body->rectangle + start_position;
-					Vector2 delta = event.position - m_mouse_grab->global_position;
-					for (const auto& [entity_id, body] : m_bodies) {
-						// don't collide with self
-						if (entity_id == m_mouse_grab->entity_id) {
-							continue;
-						}
+				// if (PhysicsBody* grabbed_body = try_get_component_ptr(&m_bodies, m_mouse_grab->entity_id)) {
+				// 	const Vector2 start_position = m_mouse_grab->global_position - m_mouse_grab->relative_position;
+				// 	const Rectangle source = grabbed_body->rectangle + start_position;
+				// 	Vector2 delta = event.position - m_mouse_grab->global_position;
+				// 	for (const auto& [entity_id, body] : m_bodies) {
+				// 		// don't collide with self
+				// 		if (entity_id == m_mouse_grab->entity_id) {
+				// 			continue;
+				// 		}
 
-						const Rectangle obstacle = body.rectangle + body.position;
-						const Vector2 clamped_delta = clamp_delta_to_obstacle(source, delta, obstacle);
-						if (Vector2LengthSqr(clamped_delta) < Vector2LengthSqr(delta)) {
-							delta = clamped_delta;
-						}
-					}
+				// 		const Rectangle obstacle = body.rectangle + body.position;
 
-					grabbed_body->position = start_position + delta;
-				}
+				// 		const Vector2 clamped_delta = clamp_delta_to_obstacle(source, delta, obstacle);
+				// 		if (Vector2LengthSqr(clamped_delta) < Vector2LengthSqr(delta)) {
+				// 			delta = clamped_delta;
+				// 		}
+				// 	}
+
+				// 	grabbed_body->position = start_position + delta;
+				// }
 
 				/* Release grabbed entity */
 				m_mouse_grab = {};
