@@ -72,6 +72,4 @@ private:
 	RingBuffer<Event, 10> m_events;
 
 	std::optional<MouseGrabState> m_mouse_grab;
-	std::vector<LineSegment> m_grab_deltas;
-	std::vector<LineSegment> m_constrained_grab_deltas;
 };
