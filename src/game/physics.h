@@ -13,5 +13,6 @@ struct LineSegment {
 
 std::optional<Vector2> segment_segment_intersection(LineSegment lhs, LineSegment rhs);
 std::vector<Vector2> segment_rectangle_intersections(LineSegment segment, Rectangle rectangle);
+Vector2 clamp_delta_to_obstacle(Rectangle source, Vector2 delta, Rectangle obstacle);
 
-Rectangle move_and_collide(Rectangle rectangle, Vector2 delta, Rectangle obstacle);
+// Rectangle move_and_collide(Rectangle rectangle, Vector2 delta, Rectangle obstacle);

@@ -63,26 +63,26 @@ std::vector<Vector2> segment_rectangle_intersections(LineSegment segment, Rectan
 	return intersections;
 }
 
-Rectangle move_and_collide(Rectangle rectangle, Vector2 delta, Rectangle obstacle) {
+Vector2 clamp_delta_to_obstacle(Rectangle source, Vector2 delta, Rectangle obstacle) {
 	/* Compute collisions */
-	const Vector2 rect1_center = {
-		.x = rectangle.x + rectangle.width / 2,
-		.y = rectangle.y + rectangle.height / 2,
+	const Vector2 source_center = {
+		.x = source.x + source.width / 2,
+		.y = source.y + source.height / 2,
 	};
-	const Rectangle rect1_rect2_minkowski_sum = {
-		.x = obstacle.x - rectangle.width / 2,
-		.y = obstacle.y - rectangle.height / 2,
-		.width = obstacle.width + rectangle.width,
-		.height = obstacle.height + rectangle.height,
+	const Rectangle obstacle_source_minkowski_sum = {
+		.x = obstacle.x - source.width / 2,
+		.y = obstacle.y - source.height / 2,
+		.width = obstacle.width + source.width,
+		.height = obstacle.height + source.height,
 	};
-	const LineSegment delta_segment = { rect1_center, rect1_center + delta };
-	const std::vector<Vector2> collisions = segment_rectangle_intersections(delta_segment, rect1_rect2_minkowski_sum);
+	const LineSegment delta_segment = { source_center, source_center + delta };
+	const std::vector<Vector2> collisions = segment_rectangle_intersections(delta_segment, obstacle_source_minkowski_sum);
 
 	/* Find closes collision */
 	std::optional<Vector2> closest_collision;
 	float closest_squared_distance = 0.0f;
 	for (Vector2 collision : collisions) {
-		const float squared_distance = Vector2DistanceSqr(rect1_center, collision);
+		const float squared_distance = Vector2DistanceSqr(source_center, collision);
 		const bool is_collision_not_just_contact = squared_distance > 0;
 		if (is_collision_not_just_contact) {
 			if (!closest_collision.has_value() || squared_distance < closest_squared_distance) {
@@ -92,11 +92,11 @@ Rectangle move_and_collide(Rectangle rectangle, Vector2 delta, Rectangle obstacl
 		}
 	}
 
-	/* Return rectangle shifted by shortest collision free delta */
-	Vector2 collision_free_delta = delta;
+	/* Return clamped delta */
+	Vector2 clamped_delta = delta;
 	if (closest_collision.has_value()) {
-		collision_free_delta = closest_collision.value() - rect1_center;
+		clamped_delta = closest_collision.value() - source_center;
 	}
 
-	return rectangle + collision_free_delta;
+	return clamped_delta;
 }

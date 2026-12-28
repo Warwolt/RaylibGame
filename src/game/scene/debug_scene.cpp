@@ -143,10 +143,8 @@ void DebugScene::update(Game* game) {
 					}
 				}
 			} else {
-				/* Apply delta to grabbed rectangle and resolve collisions */
-				// collide grabbed rectangle with each other rectangle
-				// figure out shortest delta
-				// move by shortest delta
+				/* Move and collide grabbed entity */
+				//
 
 				/* Release grabbed entity */
 				m_mouse_grab = {};
