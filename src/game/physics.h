@@ -14,5 +14,4 @@ struct LineSegment {
 std::optional<Vector2> segment_segment_intersection(LineSegment lhs, LineSegment rhs);
 std::vector<Vector2> segment_rectangle_intersections(LineSegment segment, Rectangle rectangle);
 
-// FIXME: rename to move_and_collide ? rect2 -> obstacle
-Rectangle resolve_collision(Rectangle rect1, Vector2 delta, Rectangle rect2);
+Rectangle move_and_collide(Rectangle rectangle, Vector2 delta, Rectangle obstacle);

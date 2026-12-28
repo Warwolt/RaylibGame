@@ -63,17 +63,17 @@ std::vector<Vector2> segment_rectangle_intersections(LineSegment segment, Rectan
 	return intersections;
 }
 
-Rectangle resolve_collision(Rectangle rect1, Vector2 delta, Rectangle rect2) {
+Rectangle move_and_collide(Rectangle rectangle, Vector2 delta, Rectangle obstacle) {
 	/* Compute collisions */
 	const Vector2 rect1_center = {
-		.x = rect1.x + rect1.width / 2,
-		.y = rect1.y + rect1.height / 2,
+		.x = rectangle.x + rectangle.width / 2,
+		.y = rectangle.y + rectangle.height / 2,
 	};
 	const Rectangle rect1_rect2_minkowski_sum = {
-		.x = rect2.x - rect1.width / 2,
-		.y = rect2.y - rect1.height / 2,
-		.width = rect2.width + rect1.width,
-		.height = rect2.height + rect1.height,
+		.x = obstacle.x - rectangle.width / 2,
+		.y = obstacle.y - rectangle.height / 2,
+		.width = obstacle.width + rectangle.width,
+		.height = obstacle.height + rectangle.height,
 	};
 	const LineSegment delta_segment = { rect1_center, rect1_center + delta };
 	const std::vector<Vector2> collisions = segment_rectangle_intersections(delta_segment, rect1_rect2_minkowski_sum);
@@ -98,5 +98,5 @@ Rectangle resolve_collision(Rectangle rect1, Vector2 delta, Rectangle rect2) {
 		collision_free_delta = closest_collision.value() - rect1_center;
 	}
 
-	return rect1 + collision_free_delta;
+	return rectangle + collision_free_delta;
 }
