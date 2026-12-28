@@ -333,7 +333,7 @@ TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_MoveWithCollision_StopBefo
 TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_SidesInContact_MoveAway_MoveFullAmount_Left) {
 	const Rectangle rectangle_a = { .x = 80, .y = 75, .width = 50, .height = 50 };
 	const Rectangle rectangle_b = { .x = 130, .y = 75, .width = 50, .height = 50 };
-	const Vector2 delta { -55, 0 };
+	const Vector2 delta = { -55, 0 };
 
 	const Rectangle moved_rectangle_a = resolve_collision(rectangle_a, delta, rectangle_b);
 	const Image before_image = render_displaced_rectangles({ rectangle_a, rectangle_b }, { delta });
@@ -348,7 +348,7 @@ TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_SidesInContact_MoveAway_Mo
 TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_SidesInContact_MoveAway_MoveFullAmount_Right) {
 	const Rectangle rectangle_a = { .x = 20, .y = 75, .width = 50, .height = 50 };
 	const Rectangle rectangle_b = { .x = 70, .y = 75, .width = 50, .height = 50 };
-	const Vector2 delta { 55, 0 };
+	const Vector2 delta = { 55, 0 };
 
 	const Rectangle moved_rectangle_b = resolve_collision(rectangle_b, delta, rectangle_a);
 	const Image before_image = render_displaced_rectangles({ rectangle_b, rectangle_a }, { delta });
@@ -363,7 +363,7 @@ TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_SidesInContact_MoveAway_Mo
 TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_SidesInContact_MoveAway_MoveFullAmount_Down) {
 	const Rectangle rectangle_a = { .x = 75, .y = 20, .width = 50, .height = 50 };
 	const Rectangle rectangle_b = { .x = 75, .y = 70, .width = 50, .height = 50 };
-	const Vector2 delta { 0, 55 };
+	const Vector2 delta = { 0, 55 };
 
 	const Rectangle moved_rectangle_b = resolve_collision(rectangle_b, delta, rectangle_a);
 	const Image before_image = render_displaced_rectangles({ rectangle_b, rectangle_a }, { delta });
@@ -378,7 +378,7 @@ TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_SidesInContact_MoveAway_Mo
 TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_SidesInContact_MoveAway_MoveFullAmount_Up) {
 	const Rectangle rectangle_a = { .x = 75, .y = 80, .width = 50, .height = 50 };
 	const Rectangle rectangle_b = { .x = 75, .y = 130, .width = 50, .height = 50 };
-	const Vector2 delta { 0, -55 };
+	const Vector2 delta = { 0, -55 };
 
 	const Rectangle moved_rectangle_a = resolve_collision(rectangle_a, delta, rectangle_b);
 	const Image before_image = render_displaced_rectangles({ rectangle_a, rectangle_b }, { delta });
