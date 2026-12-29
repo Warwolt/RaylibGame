@@ -201,8 +201,8 @@ TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_NoMovement_NoChangeInPosit
 	const Rectangle rectangle_b = { .x = 130, .y = 75, .width = 50, .height = 50 };
 	const Vector2 delta = Vector2 { 0, 0 };
 
-	const CollisionInfo collision = collide_with_obstacle(rectangle_a, delta, rectangle_b);
-	const Rectangle moved_rectangle_a = rectangle_a + collision.travel;
+	Rectangle moved_rectangle_a = rectangle_a;
+	move_and_collide(&moved_rectangle_a, delta, rectangle_b);
 	const Image before_image = render_rectangles({ rectangle_a, rectangle_b });
 	const Image after_image = render_rectangles({ moved_rectangle_a, rectangle_b });
 
@@ -216,8 +216,8 @@ TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_MoveWithoutCollision_MoveF
 	const Rectangle rectangle_b = { .x = 130, .y = 75, .width = 50, .height = 50 };
 	const Vector2 delta = { 55, 0 };
 
-	const CollisionInfo collision = collide_with_obstacle(rectangle_a, delta, rectangle_b);
-	const Rectangle moved_rectangle_a = rectangle_a + collision.travel;
+	Rectangle moved_rectangle_a = rectangle_a;
+	move_and_collide(&moved_rectangle_a, delta, rectangle_b);
 	const Image before_image = render_displaced_rectangles({ rectangle_a, rectangle_b }, { delta });
 	const Image after_image = render_rectangles({ moved_rectangle_a, rectangle_b });
 
@@ -232,8 +232,8 @@ TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_MoveWithCollision_StopBefo
 	const Rectangle rectangle_b = { .x = 130, .y = 75, .width = 50, .height = 50 };
 	const Vector2 delta = { 80, 0 };
 
-	const CollisionInfo collision = collide_with_obstacle(rectangle_a, delta, rectangle_b);
-	const Rectangle moved_rectangle_a = rectangle_a + collision.travel;
+	Rectangle moved_rectangle_a = rectangle_a;
+	move_and_collide(&moved_rectangle_a, delta, rectangle_b);
 	const Image before_image = render_displaced_rectangles({ rectangle_a, rectangle_b }, { delta });
 	const Image after_image = render_rectangles({ moved_rectangle_a, rectangle_b });
 
@@ -248,8 +248,8 @@ TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_SidesInContact_MoveAway_Mo
 	const Rectangle rectangle_b = { .x = 70, .y = 75, .width = 50, .height = 50 };
 	const Vector2 delta = { 55, 0 };
 
-	const CollisionInfo collision = collide_with_obstacle(rectangle_b, delta, rectangle_a);
-	const Rectangle moved_rectangle_b = rectangle_b + collision.travel;
+	Rectangle moved_rectangle_b = rectangle_b;
+	move_and_collide(&moved_rectangle_b, delta, rectangle_a);
 	const Image before_image = render_displaced_rectangles({ rectangle_b, rectangle_a }, { delta });
 	const Image after_image = render_rectangles({ rectangle_a, moved_rectangle_b });
 
@@ -264,8 +264,8 @@ TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_SidesInContact_MoveInwards
 	const Rectangle rectangle_b = { .x = 130, .y = 75, .width = 50, .height = 50 };
 	const Vector2 delta = { 30, 0 };
 
-	const CollisionInfo collision = collide_with_obstacle(rectangle_a, delta, rectangle_b);
-	const Rectangle moved_rectangle_a = rectangle_a + collision.travel;
+	Rectangle moved_rectangle_a = rectangle_a;
+	move_and_collide(&moved_rectangle_a, delta, rectangle_b);
 	const Image before_image = render_displaced_rectangles({ rectangle_a, rectangle_b }, { delta });
 	const Image after_image = render_rectangles({ moved_rectangle_a, rectangle_b });
 

@@ -63,7 +63,7 @@ std::vector<Vector2> segment_rectangle_intersections(LineSegment segment, Rectan
 	return intersections;
 }
 
-CollisionInfo collide_with_obstacle(Rectangle source, Vector2 delta, Rectangle obstacle) {
+std::optional<Collision> collide_with_obstacle(Rectangle source, Vector2 delta, Rectangle obstacle) {
 	/* Compute collisions */
 	const Vector2 source_center = {
 		.x = source.x + source.width / 2,
@@ -102,13 +102,18 @@ CollisionInfo collide_with_obstacle(Rectangle source, Vector2 delta, Rectangle o
 		}
 	}
 
-	/* Return clamped delta */
-	Vector2 travel = delta;
+	/* Return collision */
 	if (closest_collision.has_value()) {
-		travel = closest_collision.value() - source_center;
+		return Collision {
+			.travel = closest_collision.value() - source_center,
+		};
+	} else {
+		return {};
 	}
+}
 
-	return CollisionInfo {
-		.travel = travel,
-	};
+std::optional<Collision> move_and_collide(Rectangle* source, Vector2 delta, Rectangle obstacle) {
+	std::optional<Collision> collision = collide_with_obstacle(*source, delta, obstacle);
+	*source = *source + (collision ? collision->travel : delta);
+	return collision;
 }
