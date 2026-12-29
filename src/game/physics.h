@@ -12,12 +12,10 @@ struct LineSegment {
 };
 
 struct CollisionInfo {
-	Vector2 delta;
+	Vector2 travel; // distance travelled before collision
 };
 
 std::optional<Vector2> segment_segment_intersection(LineSegment lhs, LineSegment rhs);
 std::vector<Vector2> segment_rectangle_intersections(LineSegment segment, Rectangle rectangle);
 
 CollisionInfo collide_with_obstacle(Rectangle source, Vector2 delta, Rectangle obstacle);
-
-// Rectangle move_and_collide(Rectangle rectangle, Vector2 delta, Rectangle obstacle);

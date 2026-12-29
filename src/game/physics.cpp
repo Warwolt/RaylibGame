@@ -92,7 +92,7 @@ CollisionInfo collide_with_obstacle(Rectangle source, Vector2 delta, Rectangle o
 	for (Vector2 collision : collisions) {
 		const float collision_distance_sqr = Vector2DistanceSqr(source_center, collision);
 		const bool not_in_contact = collision_distance_sqr > 0;
-		const bool should_collide = not_in_contact || is_moving_towards_obstacle; // if in contact, only allow moving away 
+		const bool should_collide = not_in_contact || is_moving_towards_obstacle; // if in contact, only allow moving away
 		if (should_collide) {
 			/* Compute closest collision */
 			if (!closest_collision.has_value() || collision_distance_sqr < closest_collision_distance_sqr) {
@@ -103,12 +103,12 @@ CollisionInfo collide_with_obstacle(Rectangle source, Vector2 delta, Rectangle o
 	}
 
 	/* Return clamped delta */
-	Vector2 clamped_delta = delta;
+	Vector2 travel = delta;
 	if (closest_collision.has_value()) {
-		clamped_delta = closest_collision.value() - source_center;
+		travel = closest_collision.value() - source_center;
 	}
 
 	return CollisionInfo {
-		.delta = clamped_delta,
+		.travel = travel,
 	};
 }

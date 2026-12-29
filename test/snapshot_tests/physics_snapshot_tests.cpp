@@ -202,7 +202,7 @@ TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_NoMovement_NoChangeInPosit
 	const Vector2 delta = Vector2 { 0, 0 };
 
 	const CollisionInfo collision = collide_with_obstacle(rectangle_a, delta, rectangle_b);
-	const Rectangle moved_rectangle_a = rectangle_a + collision.delta;
+	const Rectangle moved_rectangle_a = rectangle_a + collision.travel;
 	const Image before_image = render_rectangles({ rectangle_a, rectangle_b });
 	const Image after_image = render_rectangles({ moved_rectangle_a, rectangle_b });
 
@@ -217,7 +217,7 @@ TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_MoveWithoutCollision_MoveF
 	const Vector2 delta = { 55, 0 };
 
 	const CollisionInfo collision = collide_with_obstacle(rectangle_a, delta, rectangle_b);
-	const Rectangle moved_rectangle_a = rectangle_a + collision.delta;
+	const Rectangle moved_rectangle_a = rectangle_a + collision.travel;
 	const Image before_image = render_displaced_rectangles({ rectangle_a, rectangle_b }, { delta });
 	const Image after_image = render_rectangles({ moved_rectangle_a, rectangle_b });
 
@@ -233,7 +233,7 @@ TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_MoveWithoutCollision_MoveF
 	const Vector2 delta = { -55, 0 };
 
 	const CollisionInfo collision = collide_with_obstacle(rectangle_b, delta, rectangle_a);
-	const Rectangle moved_rectangle_b = rectangle_b + collision.delta;
+	const Rectangle moved_rectangle_b = rectangle_b + collision.travel;
 	const Image before_image = render_displaced_rectangles({ rectangle_b, rectangle_a }, { delta });
 	const Image after_image = render_rectangles({ rectangle_a, moved_rectangle_b });
 
@@ -249,7 +249,7 @@ TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_MoveWithoutCollision_MoveF
 	const Vector2 delta = { 0, 55 };
 
 	const CollisionInfo collision = collide_with_obstacle(rectangle_a, delta, rectangle_b);
-	const Rectangle moved_rectangle_a = rectangle_a + collision.delta;
+	const Rectangle moved_rectangle_a = rectangle_a + collision.travel;
 	const Image before_image = render_displaced_rectangles({ rectangle_a, rectangle_b }, { delta });
 	const Image after_image = render_rectangles({ moved_rectangle_a, rectangle_b });
 
@@ -265,7 +265,7 @@ TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_MoveWithoutCollision_MoveF
 	const Vector2 delta = { 0, -55 };
 
 	const CollisionInfo collision = collide_with_obstacle(rectangle_b, delta, rectangle_a);
-	const Rectangle moved_rectangle_b = rectangle_b + collision.delta;
+	const Rectangle moved_rectangle_b = rectangle_b + collision.travel;
 	const Image before_image = render_displaced_rectangles({ rectangle_b, rectangle_a }, { delta });
 	const Image after_image = render_rectangles({ rectangle_a, moved_rectangle_b });
 
@@ -281,7 +281,7 @@ TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_MoveWithCollision_StopBefo
 	const Vector2 delta = { 80, 0 };
 
 	const CollisionInfo collision = collide_with_obstacle(rectangle_a, delta, rectangle_b);
-	const Rectangle moved_rectangle_a = rectangle_a + collision.delta;
+	const Rectangle moved_rectangle_a = rectangle_a + collision.travel;
 	const Image before_image = render_displaced_rectangles({ rectangle_a, rectangle_b }, { delta });
 	const Image after_image = render_rectangles({ moved_rectangle_a, rectangle_b });
 
@@ -297,7 +297,7 @@ TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_MoveWithCollision_StopBefo
 	const Vector2 delta = { -80, 0 };
 
 	const CollisionInfo collision = collide_with_obstacle(rectangle_b, delta, rectangle_a);
-	const Rectangle moved_rectangle_b = rectangle_b + collision.delta;
+	const Rectangle moved_rectangle_b = rectangle_b + collision.travel;
 	const Image before_image = render_displaced_rectangles({ rectangle_b, rectangle_a }, { delta });
 	const Image after_image = render_rectangles({ rectangle_a, moved_rectangle_b });
 
@@ -313,7 +313,7 @@ TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_MoveWithCollision_StopBefo
 	const Vector2 delta = { 0, 80 };
 
 	const CollisionInfo collision = collide_with_obstacle(rectangle_a, delta, rectangle_b);
-	const Rectangle moved_rectangle_a = rectangle_a + collision.delta;
+	const Rectangle moved_rectangle_a = rectangle_a + collision.travel;
 	const Image before_image = render_displaced_rectangles({ rectangle_a, rectangle_b }, { delta });
 	const Image after_image = render_rectangles({ moved_rectangle_a, rectangle_b });
 
@@ -329,7 +329,7 @@ TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_MoveWithCollision_StopBefo
 	const Vector2 delta = { 0, -80 };
 
 	const CollisionInfo collision = collide_with_obstacle(rectangle_b, delta, rectangle_a);
-	const Rectangle moved_rectangle_b = rectangle_b + collision.delta;
+	const Rectangle moved_rectangle_b = rectangle_b + collision.travel;
 	const Image before_image = render_displaced_rectangles({ rectangle_b, rectangle_a }, { delta });
 	const Image after_image = render_rectangles({ rectangle_a, moved_rectangle_b });
 
@@ -345,7 +345,7 @@ TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_SidesInContact_MoveAway_Mo
 	const Vector2 delta = { -55, 0 };
 
 	const CollisionInfo collision = collide_with_obstacle(rectangle_a, delta, rectangle_b);
-	const Rectangle moved_rectangle_a = rectangle_a + collision.delta;
+	const Rectangle moved_rectangle_a = rectangle_a + collision.travel;
 	const Image before_image = render_displaced_rectangles({ rectangle_a, rectangle_b }, { delta });
 	const Image after_image = render_rectangles({ moved_rectangle_a, rectangle_b });
 
@@ -361,7 +361,7 @@ TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_SidesInContact_MoveAway_Mo
 	const Vector2 delta = { 55, 0 };
 
 	const CollisionInfo collision = collide_with_obstacle(rectangle_b, delta, rectangle_a);
-	const Rectangle moved_rectangle_b = rectangle_b + collision.delta;
+	const Rectangle moved_rectangle_b = rectangle_b + collision.travel;
 	const Image before_image = render_displaced_rectangles({ rectangle_b, rectangle_a }, { delta });
 	const Image after_image = render_rectangles({ rectangle_a, moved_rectangle_b });
 
@@ -377,7 +377,7 @@ TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_SidesInContact_MoveAway_Mo
 	const Vector2 delta = { 0, 55 };
 
 	const CollisionInfo collision = collide_with_obstacle(rectangle_b, delta, rectangle_a);
-	const Rectangle moved_rectangle_b = rectangle_b + collision.delta;
+	const Rectangle moved_rectangle_b = rectangle_b + collision.travel;
 	const Image before_image = render_displaced_rectangles({ rectangle_b, rectangle_a }, { delta });
 	const Image after_image = render_rectangles({ rectangle_a, moved_rectangle_b });
 
@@ -393,7 +393,7 @@ TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_SidesInContact_MoveAway_Mo
 	const Vector2 delta = { 0, -55 };
 
 	const CollisionInfo collision = collide_with_obstacle(rectangle_a, delta, rectangle_b);
-	const Rectangle moved_rectangle_a = rectangle_a + collision.delta;
+	const Rectangle moved_rectangle_a = rectangle_a + collision.travel;
 	const Image before_image = render_displaced_rectangles({ rectangle_a, rectangle_b }, { delta });
 	const Image after_image = render_rectangles({ moved_rectangle_a, rectangle_b });
 
@@ -409,7 +409,7 @@ TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_SidesInContact_MoveInwards
 	const Vector2 delta = { 30, 0 };
 
 	const CollisionInfo collision = collide_with_obstacle(rectangle_a, delta, rectangle_b);
-	const Rectangle moved_rectangle_a = rectangle_a + collision.delta;
+	const Rectangle moved_rectangle_a = rectangle_a + collision.travel;
 	const Image before_image = render_displaced_rectangles({ rectangle_a, rectangle_b }, { delta });
 	const Image after_image = render_rectangles({ moved_rectangle_a, rectangle_b });
 

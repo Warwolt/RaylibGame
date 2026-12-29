@@ -190,8 +190,8 @@ void DebugScene::render(const Game& game) const {
 	/* Draw delta line */
 	if (m_mouse_grab.has_value()) {
 		if (std::optional<PhysicsBody> body = try_get_component(m_bodies, m_mouse_grab->entity_id)) {
-			const Vector2 delta = m_mouse_grab->global_position - game.input.mouse_position;
-			const LineSegment line = { body->position, body->position + delta };
+			const Vector2 travel = m_mouse_grab->global_position - game.input.mouse_position;
+			const LineSegment line = { body->position, body->position + travel };
 			Raylib_DrawLineV(line.start, line.end, YELLOW);
 		}
 	}
