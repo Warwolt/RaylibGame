@@ -202,13 +202,14 @@ TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_NoMovement_NoChangeInPosit
 	const Vector2 delta = Vector2 { 0, 0 };
 
 	Rectangle moved_rectangle_a = rectangle_a;
-	move_and_collide(&moved_rectangle_a, delta, rectangle_b);
+	const std::optional<Collision> collision = move_and_collide(&moved_rectangle_a, delta, rectangle_b);
 	const Image before_image = render_rectangles({ rectangle_a, rectangle_b });
 	const Image after_image = render_rectangles({ moved_rectangle_a, rectangle_b });
 
 	EXPECT_EQ(moved_rectangle_a, rectangle_a);
 	EXPECT_SNAPSHOT_EQ(before_image);
 	EXPECT_SNAPSHOT_EQ(after_image);
+	EXPECT_FALSE(collision.has_value());
 }
 
 TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_MoveWithoutCollision_MoveFullAmount_Right) {
@@ -217,7 +218,7 @@ TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_MoveWithoutCollision_MoveF
 	const Vector2 delta = { 55, 0 };
 
 	Rectangle moved_rectangle_a = rectangle_a;
-	move_and_collide(&moved_rectangle_a, delta, rectangle_b);
+	const std::optional<Collision> collision = move_and_collide(&moved_rectangle_a, delta, rectangle_b);
 	const Image before_image = render_displaced_rectangles({ rectangle_a, rectangle_b }, { delta });
 	const Image after_image = render_rectangles({ moved_rectangle_a, rectangle_b });
 
@@ -225,6 +226,7 @@ TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_MoveWithoutCollision_MoveF
 	EXPECT_EQ(moved_rectangle_a, expected_rectangle_a);
 	EXPECT_SNAPSHOT_EQ(before_image);
 	EXPECT_SNAPSHOT_EQ(after_image);
+	EXPECT_FALSE(collision.has_value());
 }
 
 TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_MoveWithCollision_StopBeforeCollision_Right) {
@@ -233,7 +235,7 @@ TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_MoveWithCollision_StopBefo
 	const Vector2 delta = { 80, 0 };
 
 	Rectangle moved_rectangle_a = rectangle_a;
-	move_and_collide(&moved_rectangle_a, delta, rectangle_b);
+	const std::optional<Collision> collision = move_and_collide(&moved_rectangle_a, delta, rectangle_b);
 	const Image before_image = render_displaced_rectangles({ rectangle_a, rectangle_b }, { delta });
 	const Image after_image = render_rectangles({ moved_rectangle_a, rectangle_b });
 
@@ -241,6 +243,7 @@ TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_MoveWithCollision_StopBefo
 	EXPECT_EQ(moved_rectangle_a, expected_rectangle_a);
 	EXPECT_SNAPSHOT_EQ(before_image);
 	EXPECT_SNAPSHOT_EQ(after_image);
+	EXPECT_TRUE(collision.has_value());
 }
 
 TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_SidesInContact_MoveAway_MoveFullAmount_Right) {
@@ -249,7 +252,7 @@ TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_SidesInContact_MoveAway_Mo
 	const Vector2 delta = { 55, 0 };
 
 	Rectangle moved_rectangle_b = rectangle_b;
-	move_and_collide(&moved_rectangle_b, delta, rectangle_a);
+	const std::optional<Collision> collision = move_and_collide(&moved_rectangle_b, delta, rectangle_a);
 	const Image before_image = render_displaced_rectangles({ rectangle_b, rectangle_a }, { delta });
 	const Image after_image = render_rectangles({ rectangle_a, moved_rectangle_b });
 
@@ -257,6 +260,7 @@ TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_SidesInContact_MoveAway_Mo
 	EXPECT_EQ(moved_rectangle_b, expected_rectangle_b);
 	EXPECT_SNAPSHOT_EQ(before_image);
 	EXPECT_SNAPSHOT_EQ(after_image);
+	EXPECT_FALSE(collision.has_value());
 }
 
 TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_SidesInContact_MoveInwards_DoesNotMove_Right) {
@@ -265,13 +269,14 @@ TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_SidesInContact_MoveInwards
 	const Vector2 delta = { 30, 0 };
 
 	Rectangle moved_rectangle_a = rectangle_a;
-	move_and_collide(&moved_rectangle_a, delta, rectangle_b);
+	const std::optional<Collision> collision = move_and_collide(&moved_rectangle_a, delta, rectangle_b);
 	const Image before_image = render_displaced_rectangles({ rectangle_a, rectangle_b }, { delta });
 	const Image after_image = render_rectangles({ moved_rectangle_a, rectangle_b });
 
 	EXPECT_EQ(moved_rectangle_a, rectangle_a);
 	EXPECT_SNAPSHOT_EQ(before_image);
 	EXPECT_SNAPSHOT_EQ(after_image);
+	EXPECT_TRUE(collision.has_value());
 }
 
 #pragma endregion
