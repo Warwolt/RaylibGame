@@ -14,6 +14,10 @@ static void PrintTo(const Rectangle& rectangle, std::ostream* os) {
 		<< ", height = " << rectangle.height << " }";
 }
 
+static void PrintTo(const Vector2& vec2, std::ostream* os) {
+	*os << "Vector2 { x = " << vec2.x << ", y = " << vec2.y << " }";
+}
+
 constexpr int SCREEN_WIDTH = 200;
 constexpr int SCREEN_HEIGHT = 200;
 constexpr Vector2 SCREEN_SIZE = { SCREEN_WIDTH, SCREEN_HEIGHT };
@@ -32,7 +36,7 @@ static std::vector<T> operator+(const std::vector<T>& lhs, const std::vector<T>&
 	return result;
 }
 
-static Image render_segment_segment_intersections(std::vector<LineSegment> segments, std::vector<Vector2> intersections) {
+static Image render_segment_segment_intersections(std::vector<LineSegment> segments, std::vector<Intersection> intersections) {
 	return snapshots::render_image(SCREEN_SIZE, [&]() {
 		// Draw segments
 		for (LineSegment segment : segments) {
@@ -40,21 +44,21 @@ static Image render_segment_segment_intersections(std::vector<LineSegment> segme
 		}
 
 		// Draw intersections
-		for (Vector2 intersection : intersections) {
-			Raylib_DrawCircleV(intersection, 3.0f, RED);
+		for (Intersection intersection : intersections) {
+			Raylib_DrawCircleV(intersection.position, 3.0f, RED);
 		}
 	});
 }
 
-static Image render_segment_rectangle_intersections(LineSegment segment, Rectangle rectangle, std::vector<Vector2> intersections) {
+static Image render_segment_rectangle_intersections(LineSegment segment, Rectangle rectangle, std::vector<Intersection> intersections) {
 	return snapshots::render_image(SCREEN_SIZE, [&]() {
 		// Draw segment and rectangle
 		Raylib_DrawLineV(segment.start, segment.end, GREEN);
 		Raylib_DrawRectangleLinesEx(rectangle, 1.0f, GREEN);
 
 		// Draw intersections
-		for (Vector2 intersection : intersections) {
-			Raylib_DrawCircleV(intersection, 3.0f, RED);
+		for (Intersection intersection : intersections) {
+			Raylib_DrawCircleV(intersection.position, 3.0f, RED);
 		}
 	});
 }
@@ -121,7 +125,7 @@ TEST_F(PhysicsSnapshotTests, Intersections_SegmentSegment_ParallellSegments_NoIn
 	const LineSegment segment_a = { .start = { 50, 50 }, .end = { 150, 150 } };
 	const LineSegment segment_b = { .start = { 70, 50 }, .end = { 170, 150 } };
 
-	const std::optional<Vector2> intersection = segment_segment_intersection(segment_a, segment_b);
+	const std::optional<Intersection> intersection = segment_segment_intersection(segment_a, segment_b);
 	const Image image = render_segment_segment_intersections({ segment_a, segment_b }, to_vector(intersection));
 
 	EXPECT_EQ(intersection, std::nullopt);
@@ -132,10 +136,11 @@ TEST_F(PhysicsSnapshotTests, Intersections_SegmentSegment_CrossingLines_OneInter
 	const LineSegment segment_a = { .start = { 50, 50 }, .end = { 150, 150 } };
 	const LineSegment segment_b = { .start = { 150, 50 }, .end = { 50, 150 } };
 
-	const std::optional<Vector2> intersection = segment_segment_intersection(segment_a, segment_b);
+	const std::optional<Intersection> intersection = segment_segment_intersection(segment_a, segment_b);
 	const Image image = render_segment_segment_intersections({ segment_a, segment_b }, to_vector(intersection));
 
-	EXPECT_EQ(intersection, Vector2(100, 100));
+	ASSERT_TRUE(intersection.has_value());
+	EXPECT_EQ(intersection->position, Vector2(100, 100));
 	EXPECT_SNAPSHOT_EQ(image);
 }
 
@@ -144,15 +149,18 @@ TEST_F(PhysicsSnapshotTests, Intersections_SegmentSegment_Triangle_ThreeIntersec
 	const LineSegment segment_b = { .start = { 150, 50 }, .end = { 50, 150 } };
 	const LineSegment segment_c = { .start = { 50, 75 }, .end = { 150, 75 } };
 
-	const std::optional<Vector2> intersection1 = segment_segment_intersection(segment_a, segment_b);
-	const std::optional<Vector2> intersection2 = segment_segment_intersection(segment_a, segment_c);
-	const std::optional<Vector2> intersection3 = segment_segment_intersection(segment_b, segment_c);
-	const std::vector<Vector2> intersections = to_vector(intersection1) + to_vector(intersection2) + to_vector(intersection3);
+	const std::optional<Intersection> intersection1 = segment_segment_intersection(segment_a, segment_b);
+	const std::optional<Intersection> intersection2 = segment_segment_intersection(segment_a, segment_c);
+	const std::optional<Intersection> intersection3 = segment_segment_intersection(segment_b, segment_c);
+	const std::vector<Intersection> intersections = to_vector(intersection1) + to_vector(intersection2) + to_vector(intersection3);
 	const Image image = render_segment_segment_intersections({ segment_a, segment_b, segment_c }, intersections);
 
-	EXPECT_EQ(intersection1, Vector2(100, 100));
-	EXPECT_EQ(intersection2, Vector2(75, 75));
-	EXPECT_EQ(intersection3, Vector2(125, 75));
+	ASSERT_TRUE(intersection1.has_value());
+	ASSERT_TRUE(intersection2.has_value());
+	ASSERT_TRUE(intersection3.has_value());
+	EXPECT_EQ(intersection1->position, Vector2(100, 100));
+	EXPECT_EQ(intersection2->position, Vector2(75, 75));
+	EXPECT_EQ(intersection3->position, Vector2(125, 75));
 	EXPECT_SNAPSHOT_EQ(image);
 }
 
@@ -160,7 +168,7 @@ TEST_F(PhysicsSnapshotTests, Intersections_SegmentRectangle_Separated_NoIntersec
 	const LineSegment segment = { .start = { 56, 100 }, .end = { 98, 100 } };
 	const Rectangle rectangle = { .x = 105, .y = 80, .width = 40, .height = 40 };
 
-	const std::vector<Vector2> intersections = segment_rectangle_intersections(segment, rectangle);
+	const std::vector<Intersection> intersections = segment_rectangle_intersections(segment, rectangle);
 	const Image image = render_segment_rectangle_intersections(segment, rectangle, intersections);
 
 	EXPECT_TRUE(intersections.empty());
@@ -171,11 +179,11 @@ TEST_F(PhysicsSnapshotTests, Intersections_SegmentRectangle_CrossingLeftSide_One
 	const LineSegment segment = { .start = { 84, 100 }, .end = { 126, 100 } };
 	const Rectangle rectangle = { .x = 105, .y = 80, .width = 40, .height = 40 };
 
-	const std::vector<Vector2> intersections = segment_rectangle_intersections(segment, rectangle);
+	const std::vector<Intersection> intersections = segment_rectangle_intersections(segment, rectangle);
 	const Image image = render_segment_rectangle_intersections(segment, rectangle, intersections);
 
-	const std::vector<Vector2> expected_intersections = { Vector2 { 105, 100 } };
-	EXPECT_EQ(intersections, expected_intersections);
+	ASSERT_EQ(intersections.size(), 1);
+	EXPECT_EQ(intersections[0].position, Vector2(105, 100));
 	EXPECT_SNAPSHOT_EQ(image);
 }
 
@@ -184,11 +192,15 @@ TEST_F(PhysicsSnapshotTests, Intersections_SegmentRectangle_DiagonalCrossing_Two
 	const LineSegment segment = { .start = { 98, 101 }, .end = { 126, 73 } };
 	const Rectangle rectangle = { .x = 105, .y = 80, .width = 40, .height = 40 };
 
-	const std::vector<Vector2> intersections = segment_rectangle_intersections(segment, rectangle);
+	const std::vector<Intersection> intersections = segment_rectangle_intersections(segment, rectangle);
 	const Image image = render_segment_rectangle_intersections(segment, rectangle, intersections);
+	std::vector<Vector2> positions;
+	for (Intersection intersection : intersections) {
+		positions.push_back(intersection.position);
+	}
 
-	const std::vector<Vector2> expected_intersections = { Vector2 { 105, 94 }, Vector2 { 119, 80 } };
-	EXPECT_THAT(intersections, UnorderedElementsAreArray(expected_intersections));
+	const std::vector<Vector2> expected_positions = { Vector2 { 105, 94 }, Vector2 { 119, 80 } };
+	EXPECT_THAT(positions, UnorderedElementsAreArray(expected_positions));
 	EXPECT_SNAPSHOT_EQ(image);
 }
 
@@ -243,7 +255,9 @@ TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_MoveWithCollision_StopBefo
 	EXPECT_EQ(moved_rectangle_a, expected_rectangle_a);
 	EXPECT_SNAPSHOT_EQ(before_image);
 	EXPECT_SNAPSHOT_EQ(after_image);
-	EXPECT_TRUE(collision.has_value());
+	ASSERT_TRUE(collision.has_value());
+	const Vector2 expected_normal = { .x = -1, .y = 0 };
+	EXPECT_EQ(collision->normal, expected_normal);
 }
 
 TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_SidesInContact_MoveAway_MoveFullAmount_Right) {

@@ -6,7 +6,7 @@ static Vector2 Vector2Orthogonal(Vector2 v) {
 	return Vector2 { -v.y, v.x };
 }
 
-std::optional<Vector2> segment_segment_intersection(LineSegment a, LineSegment b) {
+std::optional<Intersection> segment_segment_intersection(LineSegment a, LineSegment b) {
 	const Vector2 delta_a = a.end - a.start;
 	const Vector2 delta_b = b.end - b.start;
 	const Vector2 delta_a_orthogonal = Vector2Orthogonal(delta_a);
@@ -31,11 +31,13 @@ std::optional<Vector2> segment_segment_intersection(LineSegment a, LineSegment b
 	}
 
 	// Return point of intersection
-	return a.start + t * delta_a;
+	return Intersection {
+		.position = a.start + t * delta_a,
+	};
 }
 
-std::vector<Vector2> segment_rectangle_intersections(LineSegment segment, Rectangle rect) {
-	std::vector<Vector2> intersections;
+std::vector<Intersection> segment_rectangle_intersections(LineSegment segment, Rectangle rect) {
+	std::vector<Intersection> intersections;
 
 	const Vector2 top_left = { rect.x, rect.y };
 	const Vector2 top_right = { rect.x + rect.width, rect.y };
@@ -47,14 +49,14 @@ std::vector<Vector2> segment_rectangle_intersections(LineSegment segment, Rectan
 	const LineSegment bottom = { bottom_left, bottom_right };
 	const LineSegment right = { top_right, bottom_right };
 
-	const std::optional<Vector2> maybe_intersections[] = {
+	const std::optional<Intersection> maybe_intersections[] = {
 		segment_segment_intersection(segment, top),
 		segment_segment_intersection(segment, left),
 		segment_segment_intersection(segment, bottom),
 		segment_segment_intersection(segment, right),
 	};
 
-	for (std::optional<Vector2> intersection : maybe_intersections) {
+	for (std::optional<Intersection> intersection : maybe_intersections) {
 		if (intersection.has_value()) {
 			intersections.push_back(intersection.value());
 		}
@@ -81,35 +83,35 @@ std::optional<Collision> collide_with_obstacle(Rectangle source, Vector2 delta, 
 		.height = obstacle.height + source.height,
 	};
 	const LineSegment delta_segment = { source_center, source_center + delta };
-	const std::vector<Vector2> collisions = segment_rectangle_intersections(delta_segment, obstacle_source_minkowski_sum);
+	const std::vector<Intersection> intersections = segment_rectangle_intersections(delta_segment, obstacle_source_minkowski_sum);
 
 	/* Find closes collision */
+	std::optional<Collision> closest_collision;
 	const float distance_before_sqr = Vector2DistanceSqr(source_center, obstacle_center);
 	const float distance_after_sqr = Vector2DistanceSqr(source_center + delta, obstacle_center);
 	const bool is_moving_towards_obstacle = distance_before_sqr > distance_after_sqr;
-	std::optional<Vector2> closest_collision;
 	float closest_collision_distance_sqr = 0.0f;
-	for (Vector2 collision : collisions) {
-		const float collision_distance_sqr = Vector2DistanceSqr(source_center, collision);
+	for (Intersection intersection : intersections) {
+		const float collision_distance_sqr = Vector2DistanceSqr(source_center, intersection.position);
 		const bool not_in_contact = collision_distance_sqr > 0;
 		const bool should_collide = not_in_contact || is_moving_towards_obstacle; // if in contact, only allow moving away
 		if (should_collide) {
-			/* Compute closest collision */
+			/* Compute closest intersection */
 			if (!closest_collision.has_value() || collision_distance_sqr < closest_collision_distance_sqr) {
 				closest_collision_distance_sqr = collision_distance_sqr;
-				closest_collision = collision;
+				closest_collision = Collision {
+					.position = intersection.position,
+					.travel = intersection.position - source_center,
+					// FIXME: actually compute this
+					//
+					// to compute the normal we need access to the line segment we collided with
+					.normal = { -1, 0 },
+				};
 			}
 		}
 	}
 
-	/* Return collision */
-	if (closest_collision.has_value()) {
-		return Collision {
-			.travel = closest_collision.value() - source_center,
-		};
-	} else {
-		return {};
-	}
+	return closest_collision;
 }
 
 std::optional<Collision> move_and_collide(Rectangle* source, Vector2 delta, Rectangle obstacle) {
