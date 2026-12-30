@@ -171,9 +171,13 @@ void DebugScene::update(Game* game) {
 
 				/* Update position */
 				if (closest_collision.has_value()) {
+					/* Move up to collision */
 					grabbed_body->position = start_position + closest_collision->travel;
 
-					// FIXME: actually collide the slide
+					/* Slide remaining delta */
+					// FIXME: make slide respect collisions
+					//
+					// We need a PhysicsSystem::move_and_collide(EntityID entity, Vector2 delta);
 					grabbed_body->position += Vector2Slide(closest_collision->remainder, closest_collision->normal);
 				} else {
 					grabbed_body->position = start_position + delta;
