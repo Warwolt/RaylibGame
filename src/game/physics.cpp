@@ -33,6 +33,8 @@ std::optional<Intersection> segment_segment_intersection(LineSegment a, LineSegm
 	// Return point of intersection
 	return Intersection {
 		.position = a.start + t * delta_a,
+		.first_collider = a,
+		.second_collider = b,
 	};
 }
 
@@ -99,13 +101,11 @@ std::optional<Collision> collide_with_obstacle(Rectangle source, Vector2 delta, 
 			/* Compute closest intersection */
 			if (!closest_collision.has_value() || collision_distance_sqr < closest_collision_distance_sqr) {
 				closest_collision_distance_sqr = collision_distance_sqr;
+
 				closest_collision = Collision {
 					.position = intersection.position,
 					.travel = intersection.position - source_center,
-					// FIXME: actually compute this
-					//
-					// to compute the normal we need access to the line segment we collided with
-					.normal = { -1, 0 },
+					.normal = Vector2Normalize(Vector2Orthogonal(intersection.second_collider.end - intersection.second_collider.start)),
 				};
 			}
 		}

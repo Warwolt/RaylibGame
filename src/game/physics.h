@@ -13,6 +13,8 @@ struct LineSegment {
 
 struct Intersection {
 	Vector2 position;
+	LineSegment first_collider;
+	LineSegment second_collider;
 };
 
 struct Collision {
@@ -21,7 +23,7 @@ struct Collision {
 	Vector2 normal; // pointing away from collided surface
 };
 
-std::optional<Intersection> segment_segment_intersection(LineSegment lhs, LineSegment rhs);
+std::optional<Intersection> segment_segment_intersection(LineSegment first, LineSegment second);
 std::vector<Intersection> segment_rectangle_intersections(LineSegment segment, Rectangle rectangle);
 
 std::optional<Collision> collide_with_obstacle(Rectangle source, Vector2 delta, Rectangle obstacle);

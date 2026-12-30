@@ -254,8 +254,7 @@ TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_MoveWithCollision_StopBefo
 	EXPECT_SNAPSHOT_EQ(before_image);
 	EXPECT_SNAPSHOT_EQ(after_image);
 	ASSERT_TRUE(collision.has_value());
-	const Vector2 expected_normal = { .x = -1, .y = 0 };
-	EXPECT_EQ(collision->normal, expected_normal);
+	EXPECT_EQ(collision->normal, Vector2({ .x = -1, .y = 0 }));
 }
 
 TEST_F(PhysicsSnapshotTests, Collisions_TwoRectangles_SidesInContact_MoveAway_MoveFullAmount_Right) {
