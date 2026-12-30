@@ -100,12 +100,16 @@ std::optional<Collision> collide_with_obstacle(Rectangle source, Vector2 delta, 
 		if (should_collide) {
 			/* Compute closest intersection */
 			if (!closest_collision.has_value() || collision_distance_sqr < closest_collision_distance_sqr) {
+				const Vector2 travel = intersection.position - source_center;
+				const Vector2 remainder = delta - travel;
 				closest_collision_distance_sqr = collision_distance_sqr;
-
 				closest_collision = Collision {
 					.position = intersection.position,
-					.travel = intersection.position - source_center,
-					.normal = Vector2Normalize(Vector2Orthogonal(intersection.second_collider.end - intersection.second_collider.start)),
+					.travel = travel,
+					.remainder = remainder,
+					.normal = Vector2Normalize(
+						Vector2Orthogonal(intersection.second_collider.end - intersection.second_collider.start)
+					),
 				};
 			}
 		}

@@ -9,6 +9,10 @@
 
 #include <algorithm>
 
+Vector2 Vector2Slide(Vector2 vector, Vector2 normal) {
+	return Vector2Subtract(vector, Vector2Scale(normal, Vector2DotProduct(vector, normal)));
+}
+
 namespace util {
 
 	template <typename Container, typename Function>
@@ -148,7 +152,8 @@ void DebugScene::update(Game* game) {
 				ASSERT(grabbed_body, "Grabbed body should exist");
 				const Vector2 start_position = m_mouse_grab->global_position - m_mouse_grab->relative_position;
 				const Rectangle source = grabbed_body->rectangle + start_position;
-				Vector2 delta = event.position - m_mouse_grab->global_position;
+				const Vector2 delta = event.position - m_mouse_grab->global_position;
+				std::optional<Collision> closest_collision;
 				for (const auto& [entity_id, body] : m_bodies) {
 					// don't collide with self
 					if (entity_id == m_mouse_grab->entity_id) {
@@ -159,15 +164,20 @@ void DebugScene::update(Game* game) {
 					const std::optional<Collision> collision = collide_with_obstacle(source, delta, obstacle);
 					if (collision.has_value()) {
 						if (Vector2LengthSqr(collision->travel) < Vector2LengthSqr(delta)) {
-							delta = collision->travel;
+							closest_collision = collision;
 						}
 					}
 				}
 
 				/* Update position */
-				// FIXME: use Collision info to slide against collided surface
-				grabbed_body->position = start_position + delta;
+				if (closest_collision.has_value()) {
+					grabbed_body->position = start_position + closest_collision->travel;
 
+					// FIXME: actually collide the slide
+					grabbed_body->position += Vector2Slide(closest_collision->remainder, closest_collision->normal);
+				} else {
+					grabbed_body->position = start_position + delta;
+				}
 				/* Release grabbed entity */
 				m_mouse_grab = {};
 			}

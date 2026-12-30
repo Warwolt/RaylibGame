@@ -20,6 +20,7 @@ struct Intersection {
 struct Collision {
 	Vector2 position; // where the collision occured
 	Vector2 travel; // distance travelled before collision
+	Vector2 remainder; //
 	Vector2 normal; // pointing away from collided surface
 };
 
